@@ -341,7 +341,7 @@ function pinInfoMap() {  // a pinned field's three nearest fields in arXiv, in t
 function renderMap() {
   const M = S.M[S.key], F = M.fields, L = S.layer - 1, tr = { transition: TRANSITION }, d3 = is3d("map"), k = d3 ? 1 : 0;
   const hi = S.hover !== null ? S.hover : S.pin.map;
-  const st = (side) => ` · stress ${fmt(F[side].stress[L][k])}`, ast = ` · stress ${fmt(S.I.fields.arxiv_stress[k])}`;
+  const st = (side) => ` · layout error ${fmt(F[side].stress[L][k])}`, ast = ` · layout error ${fmt(S.I.fields.arxiv_stress[k])}`;
   if (d3) {
     const lay = (t, keys) => layout(t, { margin: { l: 0, r: 0, t: 40, b: 0 }, scene: scene3d("map", ["MDS 1", "MDS 2", "MDS 3"]), ...(keys ? legend(4) : {}) });
     plot3d("map-arxiv", mapTraces3d(S.I.fields.arxiv_layout3, hi, true), lay("arXiv cross-listing (ground truth)" + ast, true));
@@ -468,7 +468,7 @@ const FAM_TAKE = {
   days: "The weekday control failed in full space. The post-hoc plane score measures whether the weekdays go around in the right order. The closure test checks the Sunday–Monday seam.",
   months: "The month control failed in full space. A post-hoc projection can put the months in their calendar order while leaving an open arc between December and January. Closure depends on the plane.",
   angles: "Angles, weekdays and months failed the preregistered full-space criteria in every trained checkpoint. The trained angle distances fit the straight order from 0° to 330° better. All untrained twins meet the two thresholds on angle phrases. Their bare numerals also fit the circle template better than the line. The later plane search was post-hoc. Other circular components remain unresolved.",
-  ring_chain: "The rule combines Robinson and leave-one-out permutation tests and requires Robinson to exceed the twin. The confirmatory ring result crosses the significance threshold between the published and reserved-slot Holm calculations. The scorecard shows both.",
+  ring_chain: "The confirmatory ring result crosses the significance threshold between the published and reserved-slot Holm calculations. The scorecard shows both.",
   space_chain: "The space sequence passes the full order test in every study checkpoint. Among the names ending in “space”, metrizable through Hilbert retain their order in every checkpoint. The separation-axiom block passes its within-block test only in Qwen3.5-2B. Choosing a compatible metric adds structure to a metrizable space.",
   number_systems: "Exploratory (7 items): ordered, but in most models not beyond word frequency and token count (the frequency control under the panel).",
   ngons: "Compared with the number words three … twelve; in the Qwen2.5 models the twins track them as well as the trained models do.", dimensions: "Follows the number words zero … ten, more closely than the twins do.",
@@ -572,7 +572,10 @@ function renderFamilies() {
   const depthResult = calendar && cyc && cycT
     ? ` In the first two PCs, the order is perfect at ${perfectLayers(cyc)}/${cyc.length} layers in ${model().name} and ${perfectLayers(cycT)}/${cycT.length} in its twin.`
     : "";
-  $("fam-takeaway").textContent = (FAM_TAKE[f] || "") + depthResult;
+  const chainRule = f === "ring_chain" || f === "space_chain"
+    ? " The preregistered rule combines Robinson and leave-one-out permutation tests and requires a Robinson score above the twin’s."
+    : "";
+  $("fam-takeaway").textContent = (FAM_TAKE[f] || "") + chainRule + depthResult;
   if (cyc) {
     const tw = cycT, x = cyc.map((_, i) => (i + 1) / cyc.length);
     plot("fam-curve", [{ x, y: tw, mode: "lines", name: "random-init twin", line: { color: p.twin, width: 2 }, hovertemplate: "twin · depth %{x:.2f}: %{y:.2f}<extra></extra>" },

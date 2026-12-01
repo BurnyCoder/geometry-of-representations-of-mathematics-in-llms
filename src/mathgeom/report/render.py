@@ -16,8 +16,8 @@ from mathgeom.config import ROOT, Config, load_yaml
 log = logging.getLogger(__name__)
 
 
-def _j(cfg: Config, name: str) -> dict:
-    if name == "mathlib.json" and cfg.name == "mvp":
+def _j(cfg: Config, name: str, *, original: bool = False) -> dict:
+    if name == "mathlib.json" and cfg.name == "mvp" and not original:
         from mathgeom.report.paper import _results
         return _results("mvp")["mathlib"]
     p = cfg.results_dir / name
@@ -401,6 +401,16 @@ def _compound_share(rc: dict, field: str) -> str:
     return f"{int(c.concept.isin(rc['compound_leaks']).sum())} of the {len(c)}"
 
 
+def _sae_example(r: dict, field: str) -> str:
+    """Translate the saved best feature's firing rates into counts on the SAE selection sample."""
+    best = r["sae"]["qwen3.5-2b"]["math"]["selective"][field][0]
+    sample = r["science"]["sample"]
+    inside = sample["fields"][field]
+    outside = sample["n"] - inside
+    return (f"feature {best['feature']} fired on {round(best['fire_rate_in'] * inside)} of {inside} "
+            f"{field.replace('_', '-')} concepts and {round(best['fire_rate_out'] * outside)} of {outside} other math concepts")
+
+
 def fact(r: dict, spec: str) -> str:
     """Resolve a {{fact:<name>[.<arg>]}} placeholder from the merged results r (paper._results("all")), so that
     counts such as "3 of 5 models" in hand-written prose are computed, not typed. Criteria mirror scorecard_rows."""
@@ -417,6 +427,7 @@ def fact(r: dict, spec: str) -> str:
     closed = lambda k, f: ph[k]["pc_planes_cycle"][f][L(k)]  # noqa: E731
     ang = lambda k, s: sh[k]["angles"]["beyond_reference"][s] if s == "rho_fam_ref" else sh[k]["angles"][s]  # noqa: E731
     fn = {
+        "sae_example": lambda: _sae_example(r, arg),
         # chains: the pre-registered conjunction (Holm on max(Robinson p, LOO p)) and trained > twin
         "chain_ordered": lambda: _n_of(keys, lambda k: holm(k, f"H-B {arg.replace('_', ' ')}")["reject"] and sh[k][arg]["robinson"] > sh[k + "__random"][arg]["robinson"]),
         "chain_beyond_frequency": lambda: _n_of(keys, lambda k: cf[k][arg]["p"] < 0.05),
@@ -566,14 +577,22 @@ def table_structures(s: dict) -> str:
     return "\n".join(rows)
 
 
-def table_mathlib(m: dict) -> str:
-    """H-A4 judge validation against Mathlib import depth, and Mathlib coverage per field (second audit)."""
-    src = m["n_by_source"]
-    rows = ["| Matched concepts (curated YAML / CamelCase) | median import depth | ρ(mean judge rating, depth) [95% CI] (p) | ρ partialling Zipf | ρ per judge |", "|---|---|---|---|---|",
-            f"| {m['n_matched']} of {m['n_math_concepts']} ({src.get('mathlib_yaml', 0)} / {src.get('camelcase', 0)}) | {m['depth_median']:.0f} | "
-            f"{m['rho_mean_rating_depth']:+.3f} {_ci(m['ci95'])} ({_p(m['p'])}) | {m['rho_partial_zipf']:+.3f} | " + "; ".join(f"{j.split('/')[-1]}: {r:+.2f}" for j, r in m["rho_per_judge"].items()) + " |",
-            "", "| Field | Mathlib coverage (fraction of concepts matched) |", "|---|---|"]
-    return "\n".join(rows + [f"| {f} | {c:.3f} |" for f, c in m["coverage_by_field"].items()])
+def table_mathlib(reviewed: dict, original: dict) -> str:
+    """Compare the archived automatic matches and depths with the sense-reviewed validation."""
+    rows = ["| Matches (curated YAML / CamelCase) | Median depth | ρ(mean rating, depth) [95% CI] (p) | ρ adjusting for Zipf | ρ per judge |",
+            "|---|---|---|---|---|"]
+    for label, record in (("Original automatic", original), ("Sense-reviewed", reviewed)):
+        src = record["n_by_source"]
+        judges = "; ".join(f"{j.split('/')[-1]}: {rho:+.2f}" for j, rho in record["rho_per_judge"].items())
+        rows.append(f"| {label}, {record['n_matched']} of {record['n_math_concepts']} "
+                    f"({src.get('mathlib_yaml', 0)} / {src.get('camelcase', 0)}) | {record['depth_median']:.0f} | "
+                    f"{record['rho_mean_rating_depth']:+.3f} {_ci(record['ci95'])} ({_p(record['p'])}) | "
+                    f"{record['rho_partial_zipf']:+.3f} | {judges} |")
+    rows += ["", "Fraction of each field’s glossary concepts matched, before and after the declaration review.", "",
+             "| Field | Original automatic | Sense-reviewed |", "|---|---|---|"]
+    for field, coverage in original["coverage_by_field"].items():
+        rows.append(f"| {field} | {coverage:.3f} | {reviewed['coverage_by_field'][field]:.3f} |")
+    return "\n".join(rows)
 
 
 def table_chain_frequency(cf: dict) -> str:
@@ -701,6 +720,20 @@ def audit_sections(cfg: Config, fams: dict, sh: dict, la: dict, st: dict) -> dic
     return out
 
 
+# These three headings changed when the test accounting and the mathematical description were corrected.
+# GitHub custom anchors keep links to the pre-audit reports usable: https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#custom-anchors
+HOLM_HEADING = "Multiplicity: published eight-slot Holm and reserved-slot sensitivity. H-A1 uses a CI decision and the deterministic angle slot is always reserved"
+PROFILES_HEADING = "H-B2 sampled axiom profiles (offset consistency = mean cosine of same-axiom difference vectors)"
+VARIANTS_HEADING = "H-B2 exploratory (second audit): offset variants and the partial-operation family"
+HISTORICAL_FRAGMENTS = {
+    HOLM_HEADING: ("multiplicity-holm-correction-over-the-8-pre-registered-confirmatory-tests-the-angles-prediction-is-a-"
+                   "decision-rule-without-a-p-and-enters-with-p--1-when-falsified-audit-d8-h-a1-bootstrap-p--1--"
+                   "resamples-with-δ--01--2000-chain-p--maxrobinson-p-loo-order-p"),
+    PROFILES_HEADING: "h-b2-axiom-lattices-offset-consistency--mean-cosine-of-same-axiom-difference-vectors",
+    VARIANTS_HEADING: "h-b2-exploratory-second-audit-offset-variants-and-the-partial-operation-lattice",
+}
+
+
 def phase_report(cfg: Config, *, saved_figures: bool = False) -> None:
     sub = cfg.raw.get("figure_subdir", "")  # variant configs reuse model keys: keep their figures apart
     fams = load_yaml("families.yaml")
@@ -720,25 +753,25 @@ def phase_report(cfg: Config, *, saved_figures: bool = False) -> None:
         "POST-HOC: field-map ρ after removing the top-k principal components (all-but-the-top sweep)": table_posthoc(_j(cfg, "posthoc.json")) if _j(cfg, "posthoc.json") else "*not run*",
         "POST-HOC: cyclic order in the top-2-PC plane at the pre-registered layer (1 = every item's angular neighbour is its true successor; an open arc also scores 1; positive-control debug)": table_cycles(_j(cfg, "posthoc.json"), {k: v["primary_layer"] for k, v in _j(cfg, "shapes.json").items()}) if _j(cfg, "posthoc.json") else "*not run*",
         "POST-HOC 4 (reports/prereg_addendum_3d.md): closed cycle in the best plane of PC1–5 at the pre-registered layer (score · plane · max-over-planes p; twin in brackets)": table_planes_cycle(_j(cfg, "posthoc.json"), {k: v["primary_layer"] for k, v in _j(cfg, "shapes.json").items()}) if _j(cfg, "posthoc.json") else "*not run*",
-        "Multiplicity: published eight-slot Holm and reserved-slot sensitivity. H-A1 uses a CI decision and the deterministic angle slot is always reserved": table_holm(mp, sh, la),
+        HOLM_HEADING: table_holm(mp, sh, la),
         "H-A1c clustering specificity: math fields vs non-math control fields": table_clustering(mp),
         "H-B shape families (primary layer; permutation p-values; † = post-hoc statistic, see docs/deviations.md)": table_shapes(sh, fams),
         "H-B negative control: random 11-item lists of math concepts (should reject ≈5%)": table_negative_control(sh),
         "H-B number-coded families: structure beyond the number reference": table_beyond_reference(sh, fams),
-        "H-B2 sampled axiom profiles (offset consistency = mean cosine of same-axiom difference vectors)": table_lattice(la),
+        PROFILES_HEADING: table_lattice(la),
     }
     st = _j(cfg, "structures.json")
     if _j(cfg, "chain_frequency.json"):
         sections["H-B frequency control (plan; second audit): chain order beyond Zipf frequency and token count"] = table_chain_frequency(_j(cfg, "chain_frequency.json"))
     if all("audit2" in r for r in la.values()) and st:
         sections["H-B2 exploratory (second audit): flagged items and lattice-like identity transfer"] = table_lattice_probes(la, st)
-        sections["H-B2 exploratory (second audit): offset variants and the partial-operation family"] = table_lattice_variants(la)
+        sections[VARIANTS_HEADING] = table_lattice_variants(la)
     for title, name, fn in (("H-A2 hierarchy as pre-registered: cophenetic correlation (UPGMA) vs super-tree; spectrum-matched Gaussian and Gromov δ (plan)", "hierarchy.json", table_hierarchy),
                             ("Baselines: field map from fastText and Qwen3-Embedding vs the LLM (paired bootstrap); infini-gram covariate", "baselines.json", table_baselines),
                             ("Secondary: SMDS line vs discrete-circle fits, each vs label-shuffled refits", "smds.json", table_smds),
                             ("H-B2 tests 4–5: axiom transfer to ring-like pairs; group objects (parent ranks = nearest-neighbour rank of [group, other parent])", "structures.json", table_structures),
                             ("H-A4 judges: agreement of LLM abstraction raters", "judges.json", table_judges),
-                            ("H-A4 judge validation: mean rating vs Mathlib import depth; Mathlib coverage per field (plan; second audit)", "mathlib.json", table_mathlib),
+                            ("H-A4 judge validation: mean rating vs Mathlib import depth; Mathlib coverage per field (plan; second audit)", "mathlib.json", lambda m: table_mathlib(m, _j(cfg, "mathlib.json", original=True))),
                             ("H-A4 axes: top PCs vs pure/applied and abstraction (residualized on frequency, token count)", "axes.json", table_axes),
                             ("H-B causal test (gated on baseline accuracy ≥ 0.70)", "causal.json", table_causal),
                             ("Exploratory: Qwen-Scope SAE codes", "sae.json", table_sae)):
@@ -747,6 +780,8 @@ def phase_report(cfg: Config, *, saved_figures: bool = False) -> None:
     sections.update(audit_sections(cfg, fams, sh, la, st))
     md = f"# Results:`{cfg.name}` run\n\nGenerated by `python run.py report --config configs/{cfg.name}.yaml` from `results/{cfg.name}/*.json`. Do not edit by hand.\n\n"
     for title, tab in sections.items():
+        if title in HISTORICAL_FRAGMENTS:
+            md += f'<a name="{HISTORICAL_FRAGMENTS[title]}"></a>\n\n'
         md += f"## {title}\n\n{tab}\n\n"
     md += "## Figures\n\n" + "\n\n".join(f"![{f}](figures/{sub + '/' if sub else ''}{f})" for f in figs) + "\n"
     (ROOT / "reports" / f"{cfg.name}_results.md").write_text(md, encoding="utf-8")

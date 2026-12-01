@@ -194,7 +194,7 @@
   <div class="table-view" id="map-table"></div>
   <figcaption>
     <span class="read">Metric MDS of three 17 × 17 distance matrices, in 3-D (the <b>3D view</b> button switches to 2-D). Drag to rotate, scroll to zoom, double-click to reset; with <b>Link 3-D views</b> on, the three maps turn together, and <b>⟳ Spin</b> turns them for you. Grey edges join each field to its two nearest arXiv neighbours and are drawn in every panel: short edges mean the neighbourhood survives. Blue: pure fields; orange: applied. Click a field to pin it and list its nearest fields in each map.</span>
-    <span class="caveat">ρ is computed on the full distance matrices, not on these layouts. Each title gives the layout’s stress-1 (0 = every distance kept; lower is better), so you can see how much any picture distorts. Each layout is rotated or reflected onto the arXiv one, and each layer onto the preregistered layer, for display only.</span>
+    <span class="caveat">ρ uses the full field-distance matrices. Each title gives the relative error in pairwise distances after fitting one display scale. Lower is better. Zero means all displayed distances are proportional to their targets. Each layout is rotated or reflected onto the arXiv one, and each layer onto the preregistered layer, for display only.</span>
   </figcaption>
 </figure>
 
@@ -241,7 +241,7 @@
 
 <div class="prose">
 <h2 class="section" id="s-shapes"><span class="num">6</span>Ordered chains and circle tests</h2>
-<p>We tested whether a fixed sequence of ring names and a fixed sequence of space names trace ordered paths. Some steps restrict axioms and others specify extra structure. We predicted that 330° and 0° would be neighbours on a circle. Calendar names provided a positive control motivated by the subspaces reported by <a href="https://arxiv.org/abs/2405.14860">Engels et al.</a></p>
+<p>We tested two ordered sequences of names. The ring sequence runs from rng through integral domain, unique factorization domain and field to algebraically closed field. The space sequence runs from T0 space through Hausdorff space, metrizable space and Banach space to Hilbert space. Some steps restrict axioms and others specify extra structure. We predicted that 330° and 0° would be neighbours on a circle. Calendar names provided a positive control motivated by the subspaces reported by <a href="https://arxiv.org/abs/2405.14860">Engels et al.</a></p>
 <p>Some steps add structure. A metrizable topology admits a metric, while a metric space specifies one. Both calendar controls failed the original full-space rule.</p>
 <span class="sidenote"><b>Cycle score.</b> The fraction of items whose angular neighbour in the PC plane is the true next item. 1 = perfect cyclic order, which an open arc can also reach; the <i>closed-cycle</i> test also requires the loop to close. Post-hoc. <b>Robinson score:</b> the fraction of item triples consistent with the true order; chance is 1/3.</span>
 </div>
@@ -268,7 +268,7 @@
   <div class="fig-head"><span class="fig-num"></span><span class="fig-title">Judges’ abstraction vs Mathlib module import depth</span></div>
   <div class="panel" id="mathlib"></div>
   <figcaption><span class="read">Each dot is a concept matched to a Mathlib declaration. x = longest chain of Mathlib imports below its defining module; y = mean judge rating. Hover for the declaration.</span>
-  <span class="caveat">Semantic review retained <span data-num="results.mathlib.n_matched" data-fmt="d"></span> of <span data-num="audit.original_matches" data-fmt="d"></span> candidates across <span data-num="audit.retained_fields" data-fmt="d"></span> fields. The interval is conditional on these matches. Field coverage varies, so the pooled correlation cannot tell us whether the association holds within a field.</span></figcaption>
+  <span class="caveat">The original automatic matches gave ρ = <span data-num="results.mathlib_original.rho_mean_rating_depth" data-fmt=".3f"></span>. The reviewed points shown here give ρ = <span data-num="results.mathlib.rho_mean_rating_depth" data-fmt=".3f"></span>. Semantic review retained <span data-num="results.mathlib.n_matched" data-fmt="d"></span> of <span data-num="audit.original_matches" data-fmt="d"></span> candidates across <span data-num="audit.retained_fields" data-fmt="d"></span> fields. The interval is conditional on these matches. Field coverage varies, so the pooled correlation cannot tell us whether the association holds within a field. <a href="https://github.com/BurnyCoder/geometry-of-representations-of-mathematics-in-llms/blob/master/reports/mvp_results.md#h-a4-judge-validation-mean-rating-vs-mathlib-import-depth-mathlib-coverage-per-field-plan-second-audit">Original and reviewed values by judge and field</a>.</span></figcaption>
 </figure>
 
 <div class="prose">

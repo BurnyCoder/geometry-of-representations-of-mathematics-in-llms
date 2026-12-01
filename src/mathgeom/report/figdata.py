@@ -64,8 +64,8 @@ def mds(D: np.ndarray, seed: int = 0, k: int = 2) -> np.ndarray:
 
 def stress1(layout: np.ndarray, D: np.ndarray) -> float:
     """Scale-adjusted normalized distance error of a 2-D/3-D layout against target distances D, with the optimal scale
-    factor (so display scaling does not matter): √(Σ(b·d − δ)² / Σδ²). 0 = distances kept exactly; the
-    display diagnostic for metric MDS (related to Kruskal 1964, Psychometrika 29:1–27)."""
+    factor (so display scaling does not matter): √(Σ(b·d − δ)² / Σδ²). Zero means all pairwise distances are proportional.
+    See Kruskal (1964) on MDS stress: https://doi.org/10.1007/BF02289565."""
     from scipy.spatial.distance import pdist
 
     d, delta = pdist(layout), D[np.triu_indices(len(D), 1)]

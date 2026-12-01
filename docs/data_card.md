@@ -18,6 +18,8 @@ The primary field map tracks arXiv cross-listing on the fixed confirmatory sampl
 
 <!-- VERIFIED:START -->
 Qwen3.5-2B gave field ρ = 0.38735 versus -0.11846 in the twin (paired Δ CI [0.27652, 0.57572]). The ring-chain Holm values are 0.0420 and 0.0525. The rating–depth association changes from ρ = 0.373 on 39 candidate matches to 0.507 on 32 retained matches spanning 12 fields. The reviewed 95% concept-bootstrap interval is [0.195, 0.740]. Every checked depth shifted by +6. Their ranks are unchanged, so the change in Spearman ρ comes from the semantic exclusions.
+
+The archived automatic-match results and the reviewed results each give the per-judge correlations, the frequency-adjusted estimate, matching sources and coverage by field. [Original validation](https://huggingface.co/datasets/BurnyCoder/geometry-of-mathematics-in-llms/blob/main/results/mvp/mathlib.json) · [Reviewed validation and match decisions](https://huggingface.co/datasets/BurnyCoder/geometry-of-mathematics-in-llms/blob/main/results/scientific_audit/verification.json).
 <!-- VERIFIED:END -->
 
 ## Contents

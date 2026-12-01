@@ -2,9 +2,9 @@
 
 Global context: axes.json correlates each principal component of the primary confirmatory math
 concepts with the mean judge abstraction rating after residualizing both on wordfreq Zipf frequency
-and token count. The scatter reproduces exactly that computation (PC scores residualized the same way)
-so the picture and the reported ρ describe the same numbers; the PC sign is flipped for display so
-that "more abstract" points right. The Mathlib panel plots data/mathlib_depth.csv (semantically retained concepts only).
+and token count. The scatter uses these residualized PC scores and colors points by the original
+mean judge rating. The PC sign is chosen for display so "more abstract" points right.
+The Mathlib panel uses the retained declarations and independently checked module depths.
 """
 
 from __future__ import annotations
@@ -64,6 +64,8 @@ def draw(d: dict, ax_res: dict, ax_twin: dict, ml: pd.DataFrame | None, mlres: d
         ax = axes[2]
         ax.scatter(ml.depth, ml.mean_rating, color=S.BLUE, s=24, edgecolors=S.SURFACE, linewidths=0.6)
         lab = ml.sort_values("depth").iloc[[0, 1, len(ml) // 2, -2, -1]]
+        # Keep the original Cauchy sequence example visible after the median depth changed.
+        lab = pd.concat([lab, ml[ml.concept == "Cauchy sequence"]]).drop_duplicates("concept")
         S.label_points(ax, lab[["depth", "mean_rating"]].values.astype(float), lab.concept.tolist(), size=6.3)
         ax.set_xlabel("Mathlib import depth of the defining module", fontsize=7.5)
         ax.set_ylabel("mean judge abstraction", fontsize=7.5)

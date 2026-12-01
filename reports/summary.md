@@ -79,7 +79,7 @@ Results that survive the audit's word-form controls come first; the "Pre-registe
 | LLM-judge abstraction ratings agree with Mathlib module import depth | added (plan; specified before computing) | **positive association in the sense-reviewed subset**: ρ = 0.51, CI [0.20, 0.74], but only 32 of 655 concepts were retained after checking whether each declaration expressed the glossary meaning | correlation (external validity check) |
 | Pure/applied label and the leading PCs (H-A4) | secondary, field-label sensitivity post-hoc | PC2 has Spearman ρ = -0.41 with the pure/applied label in the saved axis orientation (PCA signs are arbitrary). Permuting whole fields gives exact p = 0.0029 and p = 0.0029 allowing selection among five PCs. | Conditional association on the specified fields |
 | Chain geometry is used causally | no (plan item; gate fixed before it ran) | **inconclusive**: ring chain below the accuracy gate (0.69 < 0.70); for the space chain, noise in the chain subspace lowers accuracy more than random-subspace noise at s = 2 and s = 4 (s = 4: 0.79 vs a random mean of 0.82) but not at s = 1; both candidates received separate noise draws and the five random bases give a descriptive comparison | intervention (noise injection) |
-| Field map visible in SAE features | exploratory | **weak**: SAE-code ρ = 0.15; field-selective features exist | correlation |
+| Field map visible in SAE features | exploratory | **weak**: SAE-code ρ = 0.15; in the feature-selection sample, feature 20626 fired on 7 of 11 game-theory concepts and 0 of 387 other math concepts | correlation |
 
 ## Figures, in plain words
 

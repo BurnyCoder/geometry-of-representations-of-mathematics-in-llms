@@ -102,29 +102,34 @@ All 39 candidate pairs were inspected against their pinned source senses. We ret
 
 The header parser used for the historical depths stopped at module declarations with trailing line comments, including the header of Mathlib.Init. Reading the dependency closure with comments handled changed the stored absolute depth for 39 of the 39 candidates. Every checked depth shifted by +6. Their ranks are unchanged, so the change in Spearman ρ comes from the semantic exclusions. The row table gives both values. The corrected paper and explorer use the checked depths. [Pinned Mathlib.Init header](https://github.com/leanprover-community/mathlib4/blob/4bc4670bf916c8dc2ede840e3ead86301e52a40d/Mathlib/Init.lean) · [independent import scan](../../src/mathgeom/verification/mathlib.py).
 
-| Matched concepts (curated YAML / CamelCase) | median import depth | ρ(mean judge rating, depth) [95% CI] (p) | ρ partialling Zipf | ρ per judge |
-|---|---|---|---|---|
-| 32 of 655 (19 / 13) | 78 | +0.507 [0.195, 0.740] (0.0031) | +0.475 | granite-4.0-micro: +0.35; SmolLM3-3B: +0.23; Phi-4-mini-instruct: +0.66 |
+On 1 December the table below was expanded to show the archived automatic matches alongside the reviewed values. The [November version](https://github.com/BurnyCoder/geometry-of-representations-of-mathematics-in-llms/blob/80c5b8554a6515f791f93f3d2990015005150cf5/reports/reviews/2026-11-26_scientific_audit.md) preserves the review as published then. The [December comparison](2026-12-01_content_retention.md) documents the changes.
 
-| Field | Mathlib coverage (fraction of concepts matched) |
-|---|---|
-| algebraic_geometry | 0.025 |
-| algebraic_topology | 0.025 |
-| category_theory | 0.025 |
-| commutative_algebra | 0.075 |
-| differential_geometry | 0.000 |
-| functional_analysis | 0.000 |
-| game_theory | 0.038 |
-| general_topology | 0.100 |
-| graph_theory | 0.000 |
-| group_theory | 0.111 |
-| lie_representation_theory | 0.026 |
-| number_theory | 0.050 |
-| numerical_analysis | 0.000 |
-| probability_statistics | 0.025 |
-| real_complex_analysis | 0.125 |
-| ring_module_theory | 0.200 |
-| set_theory_logic | 0.000 |
+| Matches (curated YAML / CamelCase) | Median depth | ρ(mean rating, depth) [95% CI] (p) | ρ adjusting for Zipf | ρ per judge |
+|---|---|---|---|---|
+| Original automatic, 39 of 655 (22 / 17) | 72 | +0.373 [0.071, 0.616] (0.0194) | +0.312 | granite-4.0-micro: +0.28; SmolLM3-3B: +0.05; Phi-4-mini-instruct: +0.54 |
+| Sense-reviewed, 32 of 655 (19 / 13) | 78 | +0.507 [0.195, 0.740] (0.0031) | +0.475 | granite-4.0-micro: +0.35; SmolLM3-3B: +0.23; Phi-4-mini-instruct: +0.66 |
+
+Fraction of each field’s glossary concepts matched, before and after the declaration review.
+
+| Field | Original automatic | Sense-reviewed |
+|---|---|---|
+| algebraic_geometry | 0.025 | 0.025 |
+| algebraic_topology | 0.025 | 0.025 |
+| category_theory | 0.075 | 0.025 |
+| commutative_algebra | 0.075 | 0.075 |
+| differential_geometry | 0.000 | 0.000 |
+| functional_analysis | 0.000 | 0.000 |
+| game_theory | 0.038 | 0.038 |
+| general_topology | 0.100 | 0.100 |
+| graph_theory | 0.000 | 0.000 |
+| group_theory | 0.139 | 0.111 |
+| lie_representation_theory | 0.051 | 0.026 |
+| number_theory | 0.050 | 0.050 |
+| numerical_analysis | 0.000 | 0.000 |
+| probability_statistics | 0.025 | 0.025 |
+| real_complex_analysis | 0.150 | 0.125 |
+| ring_module_theory | 0.250 | 0.200 |
+| set_theory_logic | 0.000 | 0.000 |
 
 | Concept at glossary revision | Field | Lean source, original → checked depth | Decision | Reason |
 |---|---|---|---|---|

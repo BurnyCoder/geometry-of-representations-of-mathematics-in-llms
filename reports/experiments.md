@@ -270,7 +270,7 @@ The new items were appended after the existing ones. Extraction runs at batch si
 
 **Integrity decisions.**
 - *True proportions everywhere* (`aspectmode: "data"`, `set_box_aspect`). The old concept cloud used a cube aspect, which inflated PC3.
-- *Each 3-D view says how much it shows.* PCA views give the variance per axis; MDS views give stress-1.
+- *Each 3-D view says how much it shows.* PCA views give the variance per axis. MDS views give the relative distance error after fitting one display scale.
 - *Axes are each layer's own PCs.*
   - The first version rotated every layer's 5-D view onto the preregistered layer (Procrustes), as the 2-D views do.
   - Testing in the browser showed this makes the printed "PC3 · 14%" wrong everywhere except the trained model at the preregistered layer, because a rotated axis mixes PCs.
@@ -278,7 +278,7 @@ The new items were appended after the existing ones. Extraction runs at batch si
 - *MDS fit measure.*
   - A Spearman "fidelity" of layout distances was tried first. It said the 3-D arXiv layout was *less* faithful than 2-D (0.57 vs 0.63), although 3-D cuts the MDS stress from 0.35 to 0.25. Convergence was checked (3,000 iterations, 8 random starts).
   - The cause: the arXiv distances are skewed, so rank correlation weighs tiny differences among large distances.
-  - Replaced by Kruskal's stress-1 with optimal scaling, the measure metric MDS optimizes.
+  - Replaced by a distance-based error related to [Kruskal’s stress](https://doi.org/10.1007/BF02289565). For the reported value we rescale the displayed pairwise distances to best fit the target, then divide the residual norm by the target norm. [Formula and code](../docs/figures.md).
 
 **Scientific follow-up: post-hoc 4.**
 - *What we did.*

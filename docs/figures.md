@@ -48,7 +48,7 @@ uv run python run.py paper --config configs/mvp.yaml
 - **True proportions.** Plotly scenes use `aspectmode: "data"` and matplotlib panels use `set_box_aspect` set to the data ranges, so a small PC3 looks small.
 - **Every 3-D view says how much it shows** (in the static figures, on the hero's 3-D field maps and arrow panels since 2026-10-31):
   - PCA views give the variance on each axis, and in total in the title.
-  - MDS views give Kruskal's stress-1 with optimal scaling (`figdata.stress1`; 0 = distances kept exactly) for the 2-D and 3-D layout.
+  - The 2-D and 3-D MDS views report the distance error after fitting one scale factor. Let $d$ contain the displayed distances and $\delta$ the target distances, one entry per unordered field pair. The displayed value is $\lVert b d-\delta\rVert_2/\lVert\delta\rVert_2$, with $b=(d^\top\delta)/(d^\top d)$. Zero means all distances are proportional. [Layout calculation](../src/mathgeom/report/figdata.py) · [Kruskal’s definition of stress](https://doi.org/10.1007/BF02289565).
   - Rank-correlation "fidelity" was tried first and dropped. The arXiv distances are skewed, so it reported the 3-D layout as *less* faithful than the 2-D one, although 3-D cuts the stress from 0.35 to 0.25.
 - **One fixed static camera** (`style.VIEW3D`: elevation 22°, azimuth −55°), never chosen per model. The README turntable shows every angle.
 - **The analogy point is exact.**
