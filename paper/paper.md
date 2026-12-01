@@ -1,13 +1,13 @@
 ---
 title: "Do LLMs Organize Mathematics Geometrically? Field Maps, Ordered Chains and Axiom Profiles in Residual Streams"
 author: "Libor \"Burny\" Burian"
-date: "Study October 2026 · Revised 26 November 2026"
+date: "Study October 2026 · Revised 1 December 2026"
 abstract: |
   Engels et al. (2024) found circular calendar representations in selected models and subspaces. We ask whether *abstract mathematics* is organized geometrically too. We evaluate a preregistered field map, shape predictions and axiom offsets on one confirmatory checkpoint and four robustness checkpoints (the Qwen models have at most 1.9B text parameters; Gemma-4-E2B has 2.3B effective, 5.1B with embeddings) and compare every model with a random-init twin (same architecture and tokenizer, no learning). An independent post-hoc audit then evaluated field maps, ordered families and axiom offsets on baselines built from the concept names alone, without context (their spelling, and the model's own context-free token embeddings), because the twin turned out not to control word form: the Qwen3.5 twins scramble even exact word composition.
 
   **(A) Field map, the primary hypothesis.** Centroids of 17 mathematical fields are computed from concepts drawn from Wikipedia glossaries, using the frozen filters for field-name leakage, eponyms and polysemy. In Qwen3.5-2B-Base, their geometry correlates with field relatedness measured by arXiv cross-listing over 3.2M papers: Spearman ρ = 0.39, against ρ = -0.12 for the random-init twin (paired bootstrap 95% CI of the difference [0.28, 0.58]). With the same glossary and target, the association also appears in Qwen3.5-0.8B (ρ = 0.37), Qwen2.5-1.5B (ρ = 0.41), Qwen2.5-Math-1.5B (ρ = 0.39) and Gemma-4-E2B (ρ = 0.44). In the tested name-only representations, their character 3-grams give ρ = 0.10, the model's own context-free input embeddings of the names a weaker but significant ρ = 0.16, and the trained map exceeds all three name-only baselines in all 5 models. A second independent audit found that the frozen flag rules let through eponyms, non-concepts and field roots inside compounds ("subgroup"); without them, H-A1 still holds in all 5 models. It is not a clean hierarchy (our preregistered cophenetic test does not beat the twin), the difference from Qwen3-Embedding-0.6B is unresolved, and the Qwen2.5 checkpoint comparison does not establish an increase (Δρ CI [-0.06, 0.02]).
 
-  **(B) Shapes.** The space chain (T0 space through Hilbert space) is ordered under the full preregistered test (Robinson score and leave-one-out order, Holm-corrected, above the twin) in all 5 models; spelling baselines do not order it, and it stays ordered within its metrizable … Hilbert block in all 5 models. The ring chain (rng ⊃ ring ⊃ … ⊃ algebraically closed field) passes the published calculation in 3 of 5 models (all but Qwen3.5-0.8B and Gemma-4-E2B), but its order is confounded with its head nouns (rng | ring | … domain | field): clusters of head nouns with no order at all pass the test in up to 55% of simulations, and the six "… domain" items are ordered among themselves in 1 of 5 models (Qwen2.5-Math-1.5B). The confirmatory ring-chain Holm value is 0.0420 in the published calculation and 0.0525 when H-A1 keeps its slot without bootstrap rejection credit. The preregistered full-space angle rule failed in every trained checkpoint. Weekdays and months also failed their full-space positive control in every trained checkpoint. A circular angle component in another subspace remains unresolved.
+  **(B) Shapes.** The space chain (T0 space through Hilbert space) is ordered under the full preregistered test (Robinson score and leave-one-out order, Holm-corrected, above the twin) in all 5 models; spelling baselines do not order it, and it stays ordered within its metrizable … Hilbert block in all 5 models. The ring chain (rng ⊃ ring ⊃ … ⊃ algebraically closed field) passes the published calculation in 3 of 5 models (all but Qwen3.5-0.8B and Gemma-4-E2B), but its order is confounded with its head nouns (rng | ring | … domain | field): clusters of head nouns with no order at all pass the test in up to 55% of simulations, and the six "… domain" items are ordered among themselves in 1 of 5 models (Qwen2.5-Math-1.5B). The confirmatory ring-chain Holm value is 0.0420 in the published calculation and 0.0525 when H-A1 keeps its slot without bootstrap rejection credit. The preregistered full-space angle rule failed in every trained checkpoint. Angle distances fit a line better than a circle. Weekdays and months also failed their full-space positive control in every trained checkpoint. A circular angle component in another subspace remains unresolved.
 
   **(B2) Axiom profiles.** For each axiom of the group-like structures (magma … abelian group), difference vectors between structures that differ only in that axiom are more parallel than random pairs: in Qwen3.5-2B, offset consistency is 0.53 for commutativity and 0.43 for associativity, against 0.01 and 0.02 in the twin (Holm-significant for associativity in all 5 models and for commutativity in all 5 models). The same offset statistic can be large on names alone. Character 3-grams of the names, with no model, pass the same test for all four axioms. "X → wooden X" and the nonsense "X → zorbic X" are about as consistent as "X → commutative X"; "commutative" is the most consistent of the three in 1 of 5 models (Gemma-4-E2B). Two signs of more than word form remain. Associativity exceeds every word-form baseline and its lexically disjoint pairs pass the null in all 5 models. The "commutative" direction predicts *abelian group − group*, a pair that shares no word with it, in all 5 models, but a nonce modifier on the same head (*zorbic group − group*) already gets most of the way, so this is weak evidence. Group-object parallelograms (Lie group − topological group ≈ smooth manifold − topological space) also occur for spelling-only vectors.
 
@@ -114,7 +114,7 @@ In the exact-nuisance simulation the rejection rate is near the nominal level. I
 - **Field map.** We use field-level representational similarity analysis (RSA; [Kriegeskorte, Mur & Bandettini, 2008](https://doi.org/10.3389/neuro.06.004.2008)), i.e. the Spearman ρ between the centroid RDM and the arXiv distance, with a Mantel permutation over field labels ([Mantel, 1967](https://pubmed.ncbi.nlm.nih.gov/6018555/); 10,000 permutations) and a max-over-layers null for layer curves.
 - **Families.** Every statistic is unsupervised or leave-one-out, and every one except the closure ratio, which the preregistered rules use as a fixed threshold (< 2), is tested against an order-permutation null. The Robinson score is the fraction of item triples whose distances agree with a 1-D order, after [Robinson (1951)](https://doi.org/10.2307/276978). With n ≤ 13 items in more than 1,000 dimensions, a supervised fit can impose any order. As a negative control, 100 random 11-item lists of math concepts must be rejected at about 5%; this checks the code, since a permutation test is exact under exchangeability by construction, and it cannot detect confounds such as spelling. The leave-one-out order null has 10,000 permutations at the preregistered layer (300 before the audit).
 - **Multiplicity.** The protocol reserves eight MVP slots. Both calculations reserve the deterministic angle slot at one. The published calculation uses the nonpositive tail fraction of the ordinary paired bootstrap with a plus-one adjustment for H-A1. That distribution is centered on the sample estimate. We also show Holm with H-A1 reserved at one, keeping its prespecified CI and field-label permutation decision separate. [Holm (1979)](https://www.jstor.org/stable/4615733) and [Hall & Wilson (1991)](https://doi.org/10.2307/2532163).
-- **Figures, including 3-D views.** Every picture is an unsupervised projection: PCA, or metric MDS for field maps. 3-D views show each layer's own top principal components with true proportions, and state the share of variance on each axis (PCA) or the stress of the layout (MDS; Kruskal's stress, [Kruskal, 1964](https://doi.org/10.1007/BF02289565), now usually called stress-1). Alignment between panels and layers is display-only: rotation, or only sign flips for 3-D PCA axes. No statistic is computed from a picture. The single test that looks beyond PC1–2, the closed-cycle test over the top-5 planes, is post-hoc and was pre-specified in an addendum before it ran (§4.3).
+- **Figures, including 3-D views.** Field maps use metric multidimensional scaling (MDS). Their cross-listing statistic uses the full field-distance matrices. To measure layout distortion, we multiply every displayed pairwise distance by the same factor chosen to minimize squared error against the target distances, then report the residual norm divided by the target norm. Zero means the layout preserves all distances up to a common scale. PCA panels use each layer’s own axes, preserve the proportions and report variance per axis. Rotations between MDS panels and sign choices for 3-D PCA affect only the display. The PC1 order statistic and post-hoc cycle tests use numerical projected coordinates. The addendum specified its search over pairs of the leading five PCs before it ran (§4.3). [MDS stress](https://doi.org/10.1007/BF02289565) · [Layout calculation](https://github.com/BurnyCoder/geometry-of-representations-of-mathematics-in-llms/blob/master/src/mathgeom/report/figdata.py).
 
 ## 3.6 Independent audit: word-form controls (post-hoc)
 
@@ -192,7 +192,7 @@ The results follow how well they survive the audit's word-form controls: the fie
 | qwen3.5-2b__random | -0.118 | -0.140 | -0.133 | -0.136 | -0.107 | -0.074 | -0.160 | -0.164 | 0.013, 0.012, 0.012, 0.012, 0.012 | 0.04, 0.02, 0.04, 0.06, 0.05, 0.03, 0.02, 0.03, 0.08, 0.06 |
 
 - Removing the top component *raises* ρ to 0.47.
-- After removing ten components, ρ falls to 0.02. The association survives removal of PC1 and is sensitive to removing several leading directions. The table also gives the fraction of variance explained by field labels (η²) for the trained and twin coordinates.
+- After removing ten components, ρ falls to 0.02. The association survives removal of PC1 and is sensitive to removing several leading directions. For every one of the first ten PCs, field labels explain a larger fraction of variance (η²) in the trained coordinates than in the twin coordinates at the same PC rank. For PC2 the fractions are 0.47 and 0.02, respectively. Each representation has its own axes. [Per-PC values](https://github.com/BurnyCoder/geometry-of-representations-of-mathematics-in-llms/blob/master/results/mvp/posthoc.json).
 
 **H-A2: hierarchy is not supported as preregistered.** The preregistered measure is the cophenetic correlation ([Sokal & Rohlf, 1962](https://doi.org/10.2307/1217208)) between an average-linkage (UPGMA; Sokal & Michener, 1958) dendrogram of the field centroids and the five-branch super-tree.
 
@@ -460,7 +460,7 @@ This statistic is post-hoc. The projections recover some calendar ordering after
 
 **Test precision and the ridge penalty (audit).** The trained models' and twins' leave-one-out order nulls have 10,000 permutations (300 before the audit; the word-form baselines keep 300, and the four extra-seed twins of the twin-seed check use 2,000). Together with the 8-test Holm family (§3.5), this changes three decisions: Gemma-4-E2B's space chain becomes Holm-significant, and identity and divisibility lose Holm significance in Qwen2.5-Math-1.5B. The preregistered ridge penalty α = 10 is not scale-invariant: the residual streams of the trained Qwen3.5 models have much smaller norms than those of Qwen2.5, Gemma and every twin, so their leave-one-out fits shrink toward the training mean, whose ranks are anti-correlated with the held-out ranks. This is why leave-one-out ρ is strongly negative for some families in those models (Qwen3.5-0.8B days: -1.00 with α = 10, 0.68 with the scale-relative α). The twins' strongly negative values have another cause: with no order to recover, the held-out prediction stays near the training mean whatever the penalty (Qwen3.5-2B twin, days: -0.93 and -1.00). Neither kind of value is an effect size. The scale-relative penalty is reported in Appendix A as a sensitivity analysis.
 
-**Angle prediction.** The preregistered full-space angle rule failed in every trained checkpoint. Weekdays and months also failed their full-space positive control in every trained checkpoint. A circular angle component in another subspace remains unresolved. At their primary layers, the trained checkpoints have closure ratios of 1.84–2.59 and line-template correlations of 0.43 to 0.62. In Qwen3.5-2B the angle distances correlate with bare-numeral distances at ρ = 0.84. The same numerals appear in both prompts, and the twins also show angle–numeral correlations (0.22 to 0.85).
+**Angle prediction.** The preregistered full-space angle rule failed in every trained checkpoint. Weekdays and months also failed their full-space positive control in every trained checkpoint. A circular angle component in another subspace remains unresolved. At their primary layers, the trained checkpoints have closure ratios of 1.84–2.59 and line-template correlations of 0.43 to 0.62. In Qwen3.5-2B the closure ratio is 2.11, and the line and circle fits are ρ = 0.560 and 0.285, respectively. The same numerals appear in both prompts. The angle–bare-numeral distance correlation is 0.84 in the confirmatory model, 0.72 to 0.84 across trained checkpoints and 0.22 to 0.85 across twins.
 
 **What the untrained controls show.** The measurements from all 5 twins meet the two angle-side thresholds. For the Qwen3.5-2B twin, closure is 0.80, circle ρ is 0.22 and line ρ is -0.01. Across twins, line fits span -0.01 to 0.25 and circle fits span 0.15 to 0.46 (unadjusted p ≤ 0.0085). A closure ratio near one can arise when all pairwise distances are similar. The protocol also expected a line-like bare-numeral reference. In every twin, the bare numerals fit the circle template better than the line (Qwen3.5-2B twin: circle ρ -0.01, line ρ -0.19). This comparison of twin shapes was post-hoc.
 
@@ -745,33 +745,32 @@ The angle-side thresholds are closure < 2 and circle ρ > line ρ. The preregist
 - *Reviewed estimate.* The original 39 name matches gave ρ = 0.373 (original 95% CI [0.071, 0.616]). Retaining 32 sense matches gave ρ = 0.507, with a concept-bootstrap 95% CI of [0.195, 0.740]. The target is module import depth, a software dependency measure.
 - *Caveat.* Only 32 of 655 concepts could be matched, and coverage is uneven across fields (table below). The judges also differ: the correlation is larger for Phi-4-mini (ρ = 0.66) than for SmolLM3 (ρ = 0.23).
 
-| Matched concepts (curated YAML / CamelCase) | median import depth | ρ(mean judge rating, depth) [95% CI] (p) | ρ partialling Zipf | ρ per judge |
+| Matches (curated YAML / CamelCase) | Median depth | ρ(mean rating, depth) [95% CI] (p) | ρ adjusting for Zipf | ρ per judge |
 |---|---|---|---|---|
-| 32 of 655 (19 / 13) | 78 | +0.507 [0.195, 0.740] (0.0031) | +0.475 | granite-4.0-micro: +0.35; SmolLM3-3B: +0.23; Phi-4-mini-instruct: +0.66 |
+| Original automatic, 39 of 655 (22 / 17) | 72 | +0.373 [0.071, 0.616] (0.0194) | +0.312 | granite-4.0-micro: +0.28; SmolLM3-3B: +0.05; Phi-4-mini-instruct: +0.54 |
+| Sense-reviewed, 32 of 655 (19 / 13) | 78 | +0.507 [0.195, 0.740] (0.0031) | +0.475 | granite-4.0-micro: +0.35; SmolLM3-3B: +0.23; Phi-4-mini-instruct: +0.66 |
 
-| Field | Mathlib coverage (fraction of concepts matched) |
-|---|---|
-| algebraic_geometry | 0.025 |
-| algebraic_topology | 0.025 |
-| category_theory | 0.025 |
-| commutative_algebra | 0.075 |
-| differential_geometry | 0.000 |
-| functional_analysis | 0.000 |
-| game_theory | 0.038 |
-| general_topology | 0.100 |
-| graph_theory | 0.000 |
-| group_theory | 0.111 |
-| lie_representation_theory | 0.026 |
-| number_theory | 0.050 |
-| numerical_analysis | 0.000 |
-| probability_statistics | 0.025 |
-| real_complex_analysis | 0.125 |
-| ring_module_theory | 0.200 |
-| set_theory_logic | 0.000 |
+Fraction of each field’s glossary concepts matched, before and after the declaration review.
 
-```{=latex}
-\clearpage
-```
+| Field | Original automatic | Sense-reviewed |
+|---|---|---|
+| algebraic_geometry | 0.025 | 0.025 |
+| algebraic_topology | 0.025 | 0.025 |
+| category_theory | 0.075 | 0.025 |
+| commutative_algebra | 0.075 | 0.075 |
+| differential_geometry | 0.000 | 0.000 |
+| functional_analysis | 0.000 | 0.000 |
+| game_theory | 0.038 | 0.038 |
+| general_topology | 0.100 | 0.100 |
+| graph_theory | 0.000 | 0.000 |
+| group_theory | 0.139 | 0.111 |
+| lie_representation_theory | 0.051 | 0.026 |
+| number_theory | 0.050 | 0.050 |
+| numerical_analysis | 0.000 | 0.000 |
+| probability_statistics | 0.025 | 0.025 |
+| real_complex_analysis | 0.150 | 0.125 |
+| ring_module_theory | 0.250 | 0.200 |
+| set_theory_logic | 0.000 | 0.000 |
 
 ![**The top axis of the math-concept cloud correlates with judged abstraction.** Left and middle: PC1 × PC2 of the 398 primary concepts, both residualized on frequency and token count exactly as in the statistic. Left is coloured by judge abstraction, with the most and least abstract concepts labelled; middle is coloured pure/applied. The PC signs are flipped for display so that abstract and applied point right and up. Right: mean judge rating vs Mathlib import depth for the matched concepts. Interactive version: <https://burnycoder.github.io/geometry-of-representations-of-mathematics-in-llms/#fig-abstraction>.](../reports/figures/abstraction_qwen3.5-2b.pdf){width=100%}
 
@@ -792,7 +791,7 @@ At noise scale s = 4, noise injected into the chain's 2-D subspace lowered accur
 At block 11, we encoded the template-averaged residuals with the official Qwen-Scope TopK SAE (k = 50; k-sparse autoencoders as in [Gao et al., 2024](https://arxiv.org/abs/2406.04093)). We keep the top 50 pre-activations and apply a ReLU to them, as in Gao et al.'s reference code; the Qwen-Scope card's snippet keeps them without one, so the two differ only where a kept pre-activation is negative.
 - **Graded map:** the SAE code preserves the field map only weakly (ρ = 0.15, against 0.39 for the dense residual).
 - **Clustering:** field clustering is largely preserved (LOO accuracy 0.43).
-- **Field-selective features exist.** For example, a selected feature has a higher observed firing rate on the sampled game-theory concepts than on other sampled concepts (`results/mvp/sae.json`).
+- **Field-selective features.** In Qwen3.5-2B, feature 20626 fired on 7 of 11 game-theory concepts and 0 of 387 other math concepts. We chose the feature with the largest difference in mean activation between those groups. Firing means a positive code value. The counts describe the concepts used to select the feature. [Saved feature scores](https://github.com/BurnyCoder/geometry-of-representations-of-mathematics-in-llms/blob/master/results/mvp/sae.json) · [Selection and scoring](https://github.com/BurnyCoder/geometry-of-representations-of-mathematics-in-llms/blob/master/src/mathgeom/analyses/sae.py).
 - **Feature sets:** 2445 features fire only on math concepts, 871 only on control concepts, and 715 on both. The sample sizes are unequal, so this is only suggestive of the "math lobe" of [Li et al. (2024)](https://arxiv.org/abs/2410.19750).
 
 
@@ -854,7 +853,7 @@ Every source cited in the text, with the identifier we checked (arXiv, Crossref,
 - Karkada, D., Korchinski, D. J., Nava, A., Wyart, M. & Bahri, Y. (2026). Symmetry in language statistics shapes the geometry of model representations. ICML 2026. [arXiv:2602.15029](https://arxiv.org/abs/2602.15029)
 - Khrulkov, V., Mirvakhabova, L., Ustinova, E., Oseledets, I. & Lempitsky, V. (2019). Hyperbolic Image Embeddings (relative Gromov δ). [arXiv:1904.02239](https://arxiv.org/abs/1904.02239)
 - Kriegeskorte, N., Mur, M. & Bandettini, P. (2008). Representational similarity analysis: connecting the branches of systems neuroscience. *Front. Syst. Neurosci.* 2:4. [doi:10.3389/neuro.06.004.2008](https://doi.org/10.3389/neuro.06.004.2008)
-- Kruskal, J. B. (1964). Multidimensional scaling by optimizing goodness of fit to a nonmetric hypothesis. *Psychometrika* 29:1–27 (stress; now usually called stress-1). [doi:10.1007/BF02289565](https://doi.org/10.1007/BF02289565)
+- Kruskal, J. B. (1964). Multidimensional scaling by optimizing goodness of fit to a nonmetric hypothesis. *Psychometrika* 29:1–27 (multidimensional scaling and stress). [doi:10.1007/BF02289565](https://doi.org/10.1007/BF02289565)
 - Kvinge, H. et al. (2025). Probing the Limits of Mathematical World Models in LLMs. ICML 2025 workshop *Assessing World Models*. [icml.cc/virtual/2025/49128](https://icml.cc/virtual/2025/49128); [OpenReview](https://openreview.net/forum?id=aMaSHy8IgK)
 - Lei, G. & Cooper, S. J. (2025). Layerwise Recall and the Geometry of Interwoven Knowledge in LLMs. [arXiv:2502.10871](https://arxiv.org/abs/2502.10871)
 - Li, Y., Michaud, E. J., Baek, D. D., Engels, J., Sun, X. & Tegmark, M. (2024). The Geometry of Concepts: Sparse Autoencoder Feature Structure. *Entropy* 27(4):344 (2025), [doi:10.3390/e27040344](https://doi.org/10.3390/e27040344). [arXiv:2410.19750](https://arxiv.org/abs/2410.19750)

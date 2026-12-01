@@ -15,6 +15,7 @@ def check(results):
     site = json.loads(text("site/data/index.json"))
     ml = results["mathlib"]
     assert site["results"]["mathlib"] == ml["reviewed"]
+    assert site["results"]["mathlib_original"] == json.loads(text("results/mvp/mathlib.json"))
     assert site["audit"]["multiplicity"] == results["multiplicity"]
     retained = {v["concept"]:v["checked_depth"] for v in ml["dispositions"] if v["decision"] == "retain"}
     assert {v["concept"]:v["depth"] for v in site["mathlib_points"]} == retained
@@ -45,6 +46,8 @@ def check(results):
     assert "two incomparable minimal upper bounds" in plain
     assert "also failed their full-space positive control" in plain
     assert f"Retaining {ml['reviewed']['n_matched']} sense matches gave ρ = {ml['reviewed']['rho_mean_rating_depth']:.3f}" in plain
+    feature = paper.render_template("{{fact:sae_example.game_theory}}")
+    assert feature in plain
     for name in ("paper/paper.pdf","reports/paper.pdf"):
         pdf = (ROOT/name).read_bytes()
         assert pdf.startswith(b"%PDF-")

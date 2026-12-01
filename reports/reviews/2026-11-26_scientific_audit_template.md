@@ -56,6 +56,8 @@ All {{num:mvp.science.mathlib.original_n}} candidate pairs were inspected agains
 
 The header parser used for the historical depths stopped at module declarations with trailing line comments, including the header of Mathlib.Init. Reading the dependency closure with comments handled changed the stored absolute depth for {{num:mvp.science.mathlib.depth_disagreements}} of the {{num:mvp.science.mathlib.original_n}} candidates. {{table:science_depth_shift:mvp}} The row table gives both values. The corrected paper and explorer use the checked depths. [Pinned Mathlib.Init header](https://github.com/leanprover-community/mathlib4/blob/4bc4670bf916c8dc2ede840e3ead86301e52a40d/Mathlib/Init.lean) · [independent import scan](../../src/mathgeom/verification/mathlib.py).
 
+On 1 December the table below was expanded to show the archived automatic matches alongside the reviewed values. The [November version](https://github.com/BurnyCoder/geometry-of-representations-of-mathematics-in-llms/blob/80c5b8554a6515f791f93f3d2990015005150cf5/reports/reviews/2026-11-26_scientific_audit.md) preserves the review as published then. The [December comparison](2026-12-01_content_retention.md) documents the changes.
+
 {{table:mathlib:mvp}}
 
 {{table:science_matches:mvp}}

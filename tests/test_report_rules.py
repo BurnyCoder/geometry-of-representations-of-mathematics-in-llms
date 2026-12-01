@@ -4,6 +4,7 @@ report/render.py, so a rule bug there silently changes headline claims; these te
 
 import json
 import re
+import subprocess
 
 import pytest
 
@@ -77,3 +78,83 @@ def test_readme_has_no_repeated_paragraph():
     paras = [p.strip() for p in re.split(r"\n\s*\n", (ROOT / "README.md").read_text(encoding="utf-8")) if p.strip()]
     repeated = [a for a, b in zip(paras, paras[1:]) if a == b]
     assert not repeated, repeated[:1]
+
+
+def test_generated_reports_preserve_historical_section_links():
+    # Fragments from GitHub's rendered pre-audit reports at 43dcda7.
+    fragments = (
+        "h-b2-axiom-lattices-offset-consistency--mean-cosine-of-same-axiom-difference-vectors",
+        "h-b2-exploratory-second-audit-offset-variants-and-the-partial-operation-lattice",
+        "multiplicity-holm-correction-over-the-8-pre-registered-confirmatory-tests-the-angles-prediction-is-a-"
+        "decision-rule-without-a-p-and-enters-with-p--1-when-falsified-audit-d8-h-a1-bootstrap-p--1--"
+        "resamples-with-δ--01--2000-chain-p--maxrobinson-p-loo-order-p",
+    )
+    for config in ("mvp", "mvp_variants", "gemma", "robustness"):
+        report = (ROOT / "reports" / f"{config}_results.md").read_text(encoding="utf-8")
+        for fragment in fragments:
+            assert report.count(f'<a name="{fragment}"></a>') == 1, (config, fragment)
+
+
+def test_mathlib_comparison_keeps_both_records_and_field_coverages():
+    from mathgeom.report.paper import render_template
+
+    original = json.loads((ROOT / "results/mvp/mathlib.json").read_text(encoding="utf-8"))
+    reviewed = json.loads((ROOT / "results/scientific_audit/verification.json").read_text(encoding="utf-8"))["mathlib"]["reviewed"]
+    table = render_template("{{table:mathlib:mvp}}")
+    for record in (original, reviewed):
+        assert f"{record['rho_partial_zipf']:+.3f}" in table
+        assert f"{record['n_matched']} of {record['n_math_concepts']}" in table
+        for judge, rho in record["rho_per_judge"].items():
+            assert f"{judge.split('/')[-1]}: {rho:+.2f}" in table
+    for field, coverage in original["coverage_by_field"].items():
+        assert f"| {field} | {coverage:.3f} | {reviewed['coverage_by_field'][field]:.3f} |" in table
+    for file in ("paper/paper.md", "reports/mvp_results.md"):
+        assert table in (ROOT / file).read_text(encoding="utf-8")
+
+
+def test_sae_example_reports_the_selection_sample():
+    import csv
+
+    from mathgeom.report.paper import render_template
+
+    with (ROOT / "data/concepts.csv").open(encoding="utf-8") as file:
+        sample = [r for r in csv.DictReader(file) if r["kind"] == "math" and r["primary"].lower() == "true" and r["split"] == "confirmatory"]
+    n_field = sum(r["field"] == "game_theory" for r in sample)
+    record = json.loads((ROOT / "results/mvp/sae.json").read_text(encoding="utf-8"))["qwen3.5-2b"]["math"]["selective"]["game_theory"][0]
+    example = render_template("{{fact:sae_example.game_theory}}")
+    assert str(record["feature"]) in example
+    for rate, total in (("fire_rate_in", n_field), ("fire_rate_out", len(sample) - n_field)):
+        count = round(record[rate] * total)
+        assert count / total == pytest.approx(record[rate])
+        assert f"{count} of {total}" in example
+    assert example in (ROOT / "paper/paper.md").read_text(encoding="utf-8")
+
+
+def test_original_illustrations_and_readme_examples_remain_available():
+    from mathgeom.verification.coverage import BASE
+
+    if subprocess.run(["git", "cat-file", "-e", BASE], cwd=ROOT, capture_output=True).returncode:
+        pytest.skip("pre-audit Git history unavailable in this checkout")
+    for path in ("README.md", "paper/paper.md", "reports/summary.md", "reports/mvp_results.md",
+                 "reports/mvp_variants_results.md", "reports/robustness_results.md", "reports/gemma_results.md"):
+        before = subprocess.check_output(["git", "show", f"{BASE}:{path}"], cwd=ROOT).decode("utf-8")
+        after = (ROOT / path).read_text(encoding="utf-8")
+        images = r"!\[.*?\]\(([^ )]+)\)"
+        present = set(re.findall(images, after))
+        for target in re.findall(images, before):
+            assert target in present, (path, target)
+            if not target.startswith(("http:", "https:")):
+                assert (ROOT / path).parent.joinpath(target).is_file()
+        if path == "README.md":
+            for block in re.findall(r"^```bash\n.*?^```", before, flags=re.M | re.S):
+                assert block in after
+
+
+def test_leading_pc_comparison_uses_corresponding_ranks():
+    saved = json.loads((ROOT / "results/mvp/posthoc.json").read_text(encoding="utf-8"))
+    trained = saved["qwen3.5-2b"]["eta2_field_pc1_20"][:10]
+    twin = saved["qwen3.5-2b__random"]["eta2_field_pc1_20"][:10]
+    assert len(trained) == len(twin) == 10
+    assert all(a > b for a, b in zip(trained, twin))
+    expected = f"For PC2 the fractions are {trained[1]:.2f} and {twin[1]:.2f}"
+    assert expected in (ROOT / "paper/paper.md").read_text(encoding="utf-8")

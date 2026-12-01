@@ -38,6 +38,8 @@ def _results(cfg_name: str) -> dict:
     out = {p.stem: json.loads(p.read_text()) for p in d.glob("*.json") if p.stem != "numbers"}
     if cfg_name == "mvp":
         science = json.loads((ROOT / "results/scientific_audit/verification.json").read_text(encoding="utf-8"))
+        if "mathlib" in out:
+            out["mathlib_original"] = out["mathlib"]
         out.update(science=science, mathlib=science["mathlib"]["reviewed"])
     return out
 
@@ -98,7 +100,7 @@ def render_template(tpl: str, fig_prefix: str = "../reports/figures/", fig_ext: 
             "cycles": lambda: render.table_cycles(r["posthoc"], {k: v["primary_layer"] for k, v in r["shapes"].items()}),
             "planes": lambda: render.table_planes_cycle(r["posthoc"], {k: v["primary_layer"] for k, v in r["shapes"].items()}),
             "planes_decision": lambda: render.table_planes_decision(r["posthoc"], {k: v["primary_layer"] for k, v in r["shapes"].items()}),
-            "mathlib": lambda: render.table_mathlib(r["mathlib"]),
+            "mathlib": lambda: render.table_mathlib(r["mathlib"], r["mathlib_original"]),
             "chain_frequency": lambda: render.table_chain_frequency(r["chain_frequency"]),
             "lattice_probes": lambda: render.table_lattice_probes(r["lattice"], r["structures"]),
             "lattice_variants": lambda: render.table_lattice_variants(r["lattice"]),

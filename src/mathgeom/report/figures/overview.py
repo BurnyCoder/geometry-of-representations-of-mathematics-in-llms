@@ -99,7 +99,7 @@ def draw_hero(r: dict, fam3d: dict, lat3d: dict, fmap: dict, conf: str):
     for col, (k, title, note) in enumerate((("arxiv", "B · arXiv cross-listing (ground truth)", "grey edges: each field's 2 nearest arXiv neighbours"),
                                              ("trained", f"{S.MODEL[conf]} ★: related fields sit together", f"ρ with arXiv = {m['trained']:.2f}"),
                                              ("random_init", "Its random-init twin: no map", f"ρ with arXiv = {m['random_init']:.2f}")), start=1):
-        map_panel3d(fig.add_subplot(gs[0, col], projection="3d"), fmap["lay3"][k], fmap, title, f"{note}\n3-D MDS stress-1 = {fmap['stress'][k]:.2f}")
+        map_panel3d(fig.add_subplot(gs[0, col], projection="3d"), fmap["lay3"][k], fmap, title, f"{note}\n3-D layout error = {fmap['stress'][k]:.2f}")
     fig.legend(handles=[Line2D([], [], marker="o", ls="", color=S.BLUE, label="pure field"), Line2D([], [], marker="o", ls="", color=S.ORANGE, label="applied field")],
                loc="upper center", bbox_to_anchor=(0.62, 0.655), ncol=2, fontsize=6.5)
     # row 2 . axiom offsets
