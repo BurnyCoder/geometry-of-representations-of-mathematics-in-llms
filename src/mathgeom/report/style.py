@@ -67,14 +67,15 @@ def use_style() -> None:
     })
 
 
-def save(fig, outdir: Path, stem: str, formats: tuple[str, ...] = ("png", "pdf")) -> str:
-    """Write <stem>.png (200 dpi) and <stem>.pdf with time/version metadata removed so reruns are byte-stable."""
+def save(fig, outdir: Path, stem: str, formats: tuple[str, ...] = ("png", "pdf"), dpi: dict | None = None) -> str:
+    """Write <stem>.png and <stem>.pdf (200 dpi unless dpi maps a format to another value; for a PDF, dpi only sets
+    the resolution of embedded images) with time/version metadata removed so reruns are byte-stable."""
     import matplotlib.pyplot as plt
 
     outdir.mkdir(parents=True, exist_ok=True)
     meta = {"png": {"Software": None}, "pdf": {"CreationDate": None, "Producer": None, "Creator": None}}
     for ext in formats:
-        fig.savefig(outdir / f"{stem}.{ext}", dpi=200, metadata=meta.get(ext), bbox_inches="tight", pad_inches=0.08)
+        fig.savefig(outdir / f"{stem}.{ext}", dpi=(dpi or {}).get(ext, 200), metadata=meta.get(ext), bbox_inches="tight", pad_inches=0.08)
     plt.close(fig)
     return stem
 

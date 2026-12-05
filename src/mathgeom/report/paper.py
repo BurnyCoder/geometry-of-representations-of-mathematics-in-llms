@@ -17,6 +17,8 @@ import logging
 import re
 import subprocess
 
+import yaml
+
 from mathgeom.config import ROOT, load_yaml
 
 log = logging.getLogger(__name__)
@@ -153,8 +155,11 @@ def build_cross_figures() -> None:
     style.use_style()
     cfg = load_config(str(ROOT / "configs" / f"{CROSS[0]}.yaml"))
     overview.build(_results("all"), cfg, ROOT / "reports" / "figures")
-    # README architecture figure and one-image paper card; design constants come from the templates and the config
-    diagrams.build(_results("all"), ROOT / "reports" / "figures", len(FIELD_NEUTRAL), cfg.primary_rel_depth)
+    # README architecture figure, one-image paper card and conference poster; design constants come from the templates
+    # and the config, the poster's title and date from the paper's YAML front matter, its table from the README's
+    meta = yaml.safe_load((ROOT / "paper" / "template.md").read_text(encoding="utf-8").split("---")[1])
+    diagrams.build(_results("all"), ROOT / "reports" / "figures", len(FIELD_NEUTRAL), cfg.primary_rel_depth,
+                   render_template("{{table:comparison:all}}"), meta)
 
 
 def build_summary() -> None:
