@@ -105,6 +105,8 @@ def render_template(tpl: str, fig_prefix: str = "../reports/figures/", fig_ext: 
             "lattice_probes": lambda: render.table_lattice_probes(r["lattice"], r["structures"]),
             "lattice_variants": lambda: render.table_lattice_variants(r["lattice"]),
             "scorecard": lambda: render.table_scorecard(r),
+            # method vs controls, baselines and ablations for the confirmatory model (README; needs the variants and twin seeds too)
+            "comparison": lambda: render.table_comparison(r, results("mvp_variants"), results("twin_seeds")),
             # independent audit (reports/prereg_addendum_lexical.md)
             "lexical_field": lambda: audit.table_field(r["lexical"]),
             "lexical_offsets": lambda: audit.table_offsets(r["lexical"], r["lattice"]),
@@ -145,8 +147,14 @@ def build_cross_figures() -> None:
     from mathgeom.report import style
     from mathgeom.report.figures import overview
 
+    from mathgeom.prompts.templates import FIELD_NEUTRAL
+    from mathgeom.report.figures import diagrams
+
     style.use_style()
-    overview.build(_results("all"), load_config(str(ROOT / "configs" / f"{CROSS[0]}.yaml")), ROOT / "reports" / "figures")
+    cfg = load_config(str(ROOT / "configs" / f"{CROSS[0]}.yaml"))
+    overview.build(_results("all"), cfg, ROOT / "reports" / "figures")
+    # README architecture figure and one-image paper card; design constants come from the templates and the config
+    diagrams.build(_results("all"), ROOT / "reports" / "figures", len(FIELD_NEUTRAL), cfg.primary_rel_depth)
 
 
 def build_summary() -> None:
