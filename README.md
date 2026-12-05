@@ -12,6 +12,8 @@ We also explore field maps and ordered chains.
 	
 Later we want to understand if different proof strategies being composed also form some manifolds and circuits as the models are solving more complex mathematical problems.
 
+### Intro
+
 **Do LLMs organize mathematics geometrically, the way they put days of the week on a circle?**
 
 [Engels et al. (2024)](https://arxiv.org/abs/2405.14860) found that LLMs represent days of the week and months on *circles*. Others found:
