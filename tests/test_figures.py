@@ -152,9 +152,19 @@ def test_readme_diagrams_render_and_read_results(tmp_path):
 
     if not all((ROOT / "results" / c / "map_fields.json").exists() for c in ("mvp", "robustness", "gemma")):
         pytest.skip("results not generated")
+    from PIL import Image
+
+    from mathgeom.report.paper import render_template
+
     r, conf = _results("all"), "qwen3.5-2b"
-    assert diagrams.build(r, tmp_path, 8, 0.5) == ["architecture", "paper_card"]
-    assert all((tmp_path / f"{stem}.png").stat().st_size > 0 for stem in ("architecture", "paper_card"))
+    (tmp_path / "hero.png").write_bytes((ROOT / "reports/figures/hero.png").read_bytes())  # the poster embeds the hero figure
+    meta = {"title": "Do LLMs Organize Mathematics Geometrically? A Test", "date": "today"}
+    assert diagrams.build(r, tmp_path, 8, 0.5, render_template("{{table:comparison:all}}"), meta) == ["architecture", "paper_card", "poster"]
+    assert all((tmp_path / f"{stem}.png").stat().st_size > 0 for stem in ("architecture", "paper_card", "poster"))
+    w, h = Image.open(tmp_path / "poster.png").size
+    assert w / h == pytest.approx(diagrams.POSTER_CM[0] / diagrams.POSTER_CM[1], rel=0.01)  # NeurIPS 140 × 90 cm landscape
+    rows, _ = diagrams._md_table(render_template("{{table:comparison:all}}"))
+    assert rows[0][0] == "Group" and rows[1][0] == "Method" and all(len(row) == len(rows[0]) for row in rows)
     tiles = {title: (verdict, value) for verdict, title, value, _ in diagrams.card_tiles(r, conf)}
     assert {v for v, _ in tiles.values()} <= {"yes", "mixed", "no"}
     assert f"ρ = {r['map_fields'][conf]['math_primary']['rsa']['trained']:.2f}" in tiles["Fields form a map like arXiv's"][1]

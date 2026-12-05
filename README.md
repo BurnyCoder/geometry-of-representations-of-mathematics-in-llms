@@ -63,6 +63,19 @@ Our literature search found no earlier study that asked these three questions to
 
 *A 16:9 card for sharing. `run.py paper` reads every number and "n of 5" count on it from the results files (`src/mathgeom/report/figures/diagrams.py`). ✓ supported, ~ mixed or null, ✗ failed.*
 
+## The paper as a conference poster
+
+[![The paper as a NeurIPS conference poster: question, method, setup, results at a glance, method vs controls, baselines and ablations, verdicts, takeaways, limitations and next steps](reports/figures/poster.png)](reports/figures/poster.pdf)
+
+*The whole paper on one NeurIPS main-conference poster, laid out at the printed size of 140 cm × 90 cm, landscape ([NeurIPS 2026 poster instructions](https://neurips.cc/Conferences/2026/PosterInstructions)). Click the image for the print PDF ([`reports/figures/poster.pdf`](reports/figures/poster.pdf)).*
+
+*What is on it:*
+- *Left column: the question, the [architecture figure](#architecture) and the setup.*
+- *Centre: the "At a glance" results figure that follows the [architecture](#architecture) section, and the [method vs baselines, controls and ablations](#method-vs-baselines-controls-and-ablations) table.*
+- *Right column: the verdict tiles from the card above, takeaways, limitations and next steps.*
+
+*`run.py paper` builds the poster from the results files, as it does the card and the table (`src/mathgeom/report/figures/diagrams.py`).*
+
 ## Architecture
 
 ![Architecture: inputs and ground truth, prompt templates, the trained model and its random-init twin read at the preregistered depth, the residual stream, the four preregistered tests with their controls and baselines, and the generated reports](reports/figures/architecture.png)
@@ -527,7 +540,7 @@ The pipeline is drawn in the [architecture figure and graph](#architecture) abov
 | `twins` | Independent audit: the confirmatory model's twin statistics over 5 random-init seeds (`configs/twin_seeds.yaml`) | `results/twin_seeds/twins.json` |
 | `recheck` | Second independent audit (post-hoc, cached activations only): H-A1 without the eponyms, non-concepts and field roots inside compounds that the frozen flag rules let through (`configs/flag_audit.yaml`), and a matched-modifier control for the held-out abelian test | `results/<cfg>/recheck.json` |
 | `report` | Tables, per-model figures and explorer data for one config | `reports/<cfg>_results.md`, `reports/figures/`, `site/data/{index,<model>}.json` |
-| `paper` | Cross-model figures (hero, depth curves, forest, architecture, paper card), the README blocks (axiom GIF, scorecard, highlights, results), `reports/summary.md`, `reports/audit_lexical.md`, `reports/reviews/*.md`, `paper/paper.md` and PDF, with every number and count resolved from the results JSON | `README.md`, `reports/summary.md`, `reports/audit_lexical.md`, `reports/reviews/`, `paper/` |
+| `paper` | Cross-model figures (hero, depth curves, forest, architecture, paper card, poster), the README blocks (axiom GIF, scorecard, highlights, results), `reports/summary.md`, `reports/audit_lexical.md`, `reports/reviews/*.md`, `paper/paper.md` and PDF, with every number and count resolved from the results JSON | `README.md`, `reports/summary.md`, `reports/audit_lexical.md`, `reports/reviews/`, `paper/` |
 
 **Run matrix.** Each config is one run. No model is trained: every run is inference plus analysis on released checkpoints and their random-init twins.
 
@@ -636,7 +649,7 @@ uv run python -m http.server 8791 --directory site
 | `src/mathgeom/geometry/` | Centering, all-but-the-top, RDMs; shape statistics; offset/analogy statistics |
 | `src/mathgeom/stats/` | Freedman–Lane RDM regression and BCa intervals (the stratified paired concept bootstrap is in `analyses/map_fields.py`) |
 | `src/mathgeom/analyses/` | Field map, hierarchy, shapes, axiom profiles, text baselines, SMDS fits, causal test, SAE, calibration simulations, the audit's word-form baselines (`lexical.py`) |
-| `src/mathgeom/report/` | Tables (`render.py`), the visual system (`style.py`: palette checked for colour-vision deficiency), shared figure data (`figdata.py`: unsupervised projections, exact low-dimensional axiom-profile coordinates), static figures (`figures/`; `figures/diagrams.py` draws the architecture figure and the paper card), the explorer export (`site.py`), the audit's tables and decision rules (`audit.py`), and the paper/summary/README builder (`paper.py`; placeholders resolved from results) |
+| `src/mathgeom/report/` | Tables (`render.py`), the visual system (`style.py`: palette checked for colour-vision deficiency), shared figure data (`figdata.py`: unsupervised projections, exact low-dimensional axiom-profile coordinates), static figures (`figures/`; `figures/diagrams.py` draws the architecture figure, the paper card and the conference poster), the explorer export (`site.py`), the audit's tables and decision rules (`audit.py`), and the paper/summary/README builder (`paper.py`; placeholders resolved from results) |
 | `configs/` | `fields.yaml` (field ↔ glossary ↔ arXiv ↔ branch), `families.yaml` (ground truth with sources), `flag_audit.yaml` (concepts the frozen flag rules missed, hand-checked; second audit), run configs |
 | `docs/` | `prereg.md`, `deviations.md` (every post-hoc change), `data_card.md`, `figures.md` (figure catalogue, visual system, integrity rules, site data) |
 | `reports/` | Per-config results (generated), `summary.md` and `audit_lexical.md` (generated), `reviews/` (independent reviews, generated from their `*_template.md`), the two post-hoc addenda (`prereg_addendum_*.md`), `experiments.md` (learnings: what was tried and why) |
