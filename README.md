@@ -25,6 +25,29 @@ What about **abstract mathematics itself**? Berlioz (2021) used static word embe
 
 Our literature search found no earlier study that asked these three questions together in LLM residual streams. Are mathematical fields closer when authors more often cross-list papers between them? Do the names in ring and space chains follow the predicted order? Does adding the same axiom to different structures move their representations in a common direction? We preregistered these tests across five open base models. Qwen3.5-2B-Base was the confirmatory model, and the other four tested robustness on the same items. [Related work](reports/state-of-the-art-review.md) · [Frozen preregistration](https://github.com/BurnyCoder/geometry-of-representations-of-mathematics-in-llms/blob/prereg-v1/docs/prereg.md)
 
+## TL;DR
+
+- **What:** a preregistered test of whether LLMs arrange mathematical concepts geometrically. We test for a map of fields, ordered chains of structures, circles for cyclic quantities, and a shared direction for each axiom.
+- **How:** each concept is placed last in short prompts. We read the residual stream at its last token in five open base LLMs and compare the geometry with ground truth: how often arXiv papers are cross-listed between fields, prespecified orders of structures, and the axioms each structure satisfies ([architecture](#architecture), [concrete inputs and outputs](#concrete-inputs-and-outputs)).
+- **Controls and baselines:**
+  - each model's random-init twin (same architecture and tokenizer, no learning);
+  - permutation and random-pair nulls;
+  - representations of the names alone: spelling, bag of words, and the model's context-free token embeddings;
+  - fastText and a text-embedding model ([side-by-side table](#method-vs-baselines-controls-and-ablations)).
+- **What holds** ([highlights](#highlights), [scorecard](#scorecard-every-test-in-every-model)):
+  - Fields form a map that tracks arXiv cross-listing, beyond the twin and every name-only baseline.
+  - The space chain (T0 → … → Hilbert space) is ordered.
+- **What fails, or does not hold beyond word form** ([negative and null results](#highlights)):
+  - Axiom offsets are about as parallel in the names' spelling as in the models. Associativity is the exception.
+  - The ring chain's order is explained by its head nouns.
+  - Angles do not form the predicted circle.
+  - The proposed hierarchy of fields fits the trained models no better than their twins.
+  - Continued math pretraining has no detectable effect on the map.
+  - Removing the top d/100 principal components (the preregistered all-but-the-top variant) reverses the map.
+  - The calendar positive control fails the preregistered full-space rule.
+- **Novelty:** our literature search found no earlier study that asks these questions together in LLM residual streams ([Intro](#intro)). A methods finding: a random-init twin does not control for word form, so studies of concept geometry also need name-only baselines.
+- **Built with:** PyTorch, Hugging Face `transformers`, NumPy/SciPy/scikit-learn, matplotlib, Plotly.js and uv ([features](#features), [technologies](#technologies)).
+
 **Links:**
 - 📄 Paper: [`paper/paper.pdf`](paper/paper.pdf)
 - 🧭 Interactive explorer, with rotatable 3-D views (top principal components, 3-D MDS), a layer slider and a trained ↔ twin morph: <https://burnycoder.github.io/geometry-of-representations-of-mathematics-in-llms/>
@@ -33,6 +56,45 @@ Our literature search found no earlier study that asked these three questions to
 - 🔍 [Independent scientific audit and reproducibility instructions](reports/reviews/2026-11-26_scientific_audit.md) · [Comparison with the pre-audit publications](reports/reviews/2026-12-01_content_retention.md)
 - 🔍 Independent audit (word-form controls, twin seeds, test precision): [`reports/audit_lexical.md`](reports/audit_lexical.md); second independent audit (recomputation, hypothesis evaluation, concept flags, sources): [`reports/reviews/2026-11-22_independent_audit.md`](reports/reviews/2026-11-22_independent_audit.md)
 - 🤗 Data and activations: [dataset](https://huggingface.co/datasets/BurnyCoder/geometry-of-mathematics-in-llms) · [collection](https://huggingface.co/collections/BurnyCoder/geometry-of-mathematics-in-llms-6ae31ee0d9b29a69547607cc)
+
+## The paper in one image
+
+![The paper in one image: the question, the method in four steps, and one verdict per hypothesis with its key number](reports/figures/paper_card.png)
+
+*A 16:9 card for sharing. `run.py paper` reads every number and "n of 5" count on it from the results files (`src/mathgeom/report/figures/diagrams.py`). ✓ supported, ~ mixed or null, ✗ failed.*
+
+## Architecture
+
+![Architecture: inputs and ground truth, prompt templates, the trained model and its random-init twin read at the preregistered depth, the residual stream, the four preregistered tests with their controls and baselines, and the generated reports](reports/figures/architecture.png)
+
+- **What you see:** the method as data flows through it.
+  1. Wikipedia glossaries give concepts with one field each, and `families.yaml` gives ordered families and axiom profiles. arXiv categories give the field distances used as ground truth.
+  2. Every item is placed last in 8 prompt templates.
+  3. The trained model and its random-init twin read the same prompts.
+  4. The residual stream is read at the item's last token, averaged over templates, at the preregistered layer.
+  5. Four preregistered tests compare this geometry with the ground truth. Controls and baselines are scored with the same statistics and nulls.
+  6. Every result in the generated README blocks, the paper and the site is rendered from the results JSON.
+- **Caveat:** the layer stacks are schematic. The models differ in depth, and the read-out layer is the one at relative depth 0.5 in each.
+
+**The same pipeline as a graph**, with its files:
+
+```mermaid
+flowchart LR
+  W[Wikipedia glossaries<br/>pinned revisions] --> C[concepts.csv<br/>flags: leak / eponym / polysemy<br/>pilot vs confirmatory]
+  A[arXiv metadata<br/>3.22M papers, categories column] --> D[field_distance.json<br/>Ochiai cross-listing]
+  F[families.yaml<br/>chains, angles, n-gons,<br/>axiom profiles] --> X
+  C --> X[extract.py<br/>8 templates per item<br/>residual stream, all layers]
+  M[5 base LLMs] --> X
+  R[random-init twins] --> X
+  X --> H1[field map<br/>centroid RSA, LOO clustering,<br/>hierarchy, specificity]
+  D --> H1
+  X --> H2[shapes<br/>line/circle, Robinson,<br/>LOO order, PC-plane cycles]
+  X --> H3[axiom profiles<br/>offset consistency,<br/>analogies]
+  X --> H4[axes, SAE, causal<br/>judges, Qwen-Scope,<br/>noise injection]
+  L[word-form baselines<br/>char 3-grams, word bag,<br/>layer-0 token bag] --> AU[audit<br/>same tests on spelling,<br/>within-block order,<br/>nonce modifiers, twin seeds]
+  X --> AU
+  H1 & H2 & H3 & H4 & AU --> REP[report + paper:<br/>tables, figures, README,<br/>site, PDF]
+```
 
 ![At a glance](reports/figures/hero.png)
 
@@ -95,6 +157,76 @@ The results are ordered by how well they survive the independent audit's word-fo
 
 *Interactive version, with hover details and filters: [scorecard](https://burnycoder.github.io/geometry-of-representations-of-mathematics-in-llms/#fig-scorecard).*
 
+### Method vs baselines, controls and ablations
+
+One row per system, one column per test, all for the confirmatory model unless a row names another checkpoint. The method is the trained model's residual stream. Controls are models or nulls without learning. Baselines are other representations of the same names. Ablations change one part of the method.
+
+| Group | System | Field map ρ with arXiv ↑ | Space chain Robinson ↑ | Ring chain Robinson ↑ | Associative offsets ↑ | Commutative offsets ↑ | Angles closure (circle < 2) |
+|---|---|---|---|---|---|---|---|
+| **Method** | **Qwen3.5-2B-Base, residual stream at the concept's last token** | 0.39 | 0.65 | 0.52 | 0.43 | 0.53 | 2.11 |
+| Control | Random-init twin (same architecture and tokenizer, no learning) | -0.12 | 0.33 | 0.30 | 0.02 | 0.01 | 0.80 |
+| Control | 4 more random-init twins (other seeds; range) | -0.16 to -0.11 | 0.33 to 0.39 | 0.24 to 0.41 | 0.01 to 0.02 | 0.00 to 0.01 | — |
+| Control | Null, 95th percentile (permutation for chains, random pairs for offsets) | — | 0.44 | 0.44 | 0.23 | 0.20 | — |
+| Baseline | Names' character 3-grams (spelling; no model) | 0.10 | 0.33 | 0.32 | 0.32 | 0.62 | 0.88 |
+| Baseline | Names' bag of words (no model) | -0.02 | — | — | 0.25 | 0.67 | — |
+| Baseline | The model's own input embeddings, summed over the name's tokens (no context) | 0.16 | 0.37 | 0.26 | 0.23 | 0.71 | 2.38 |
+| Baseline | Same model, layer 0 (embedding output in the prompt) | 0.02 | — | — | — | — | — |
+| Baseline | Qwen3-Embedding-0.6B (text-embedding model) | 0.45 | — | — | — | — | — |
+| Baseline | fastText word vectors, on the 367 concepts they cover (Qwen3.5-2B on the same concepts: 0.40) | 0.19 | — | — | — | — | — |
+| Ablation | Read-out: mean over the concept's tokens instead of its last token | 0.49 | — | — | 0.30 | 0.60 | — |
+| Ablation | All-but-the-top: the top d/100 principal components removed (pre-registered variant) | -0.22 | — | — | — | — | — |
+| Ablation | Token-count direction projected out | — | — | — | 0.44 | 0.46 | — |
+| Ablation | Concepts the frozen flag rules missed removed (347 of 398 concepts kept; second audit) | 0.38 | — | — | — | — | — |
+| Ablation | Templates that name the sub-field (leakage check) | 0.41 | — | — | — | — | — |
+| Ablation | Family templates without any domain context | — | 0.48 | 0.48 | 0.31 | 0.47 | 1.97 |
+| Ablation: math training | Qwen2.5-1.5B (base checkpoint) | 0.41 | 0.71 | 0.54 | 0.38 | 0.41 | 2.15 |
+| Ablation: math training | Qwen2.5-Math-1.5B (Qwen2.5-1.5B with continued math pretraining) | 0.39 | 0.68 | 0.56 | 0.35 | 0.45 | 1.84 |
+
+Qwen3.5-2B-Base at its pre-registered layer (relative depth 0.5) unless the row names another checkpoint. **Field map ρ:** Spearman correlation between the field-centroid distance matrix and arXiv cross-listing distance. **Robinson:** the fraction of ordered triples i < j < k whose outer distance is the largest (1 = perfectly ordered, about 1/3 for random labels). **Offsets:** mean cosine between the difference vectors of structure pairs that differ only in that axiom (1 = parallel). **Angles closure:** d(0°, 330°) divided by the mean neighbour step; the pre-registered circle needed < 2 together with circle ρ > line ρ. ↑ higher means closer to the ground truth. — not run on that test: the bag of words gives one-word chain items a constant distance matrix; the extra twin seeds were not run on angles; the text-embedding baselines, layer 0, all-but-the-top and the concept-set and sub-field-template ablations are field-map analyses; the read-out and token-count ablations cover only the columns shown. Significance, Holm decisions and confidence intervals: the scorecard above and the results tables below.
+
+**Where the method does better or worse, in plain words:**
+- **Better than its untrained twin on every test except angles.** The trained model's field map, chains and axiom offsets all exceed the random-init twin and the four extra twin seeds. On angles the twin comes *closer* to the predicted circle (closure 0.80 vs 2.11). But the twin's bare numerals also fit the circle template better than a line, so this is no evidence of a learned circle.
+- **Field map: better than every name-only representation and fastText, about level with a text-embedding model.** The trained model reaches ρ = 0.39, against 0.10 for the names' spelling and 0.16 for its own context-free token embeddings. On the concepts fastText covers, the scores are 0.40 for the model and 0.19 for fastText. Qwen3-Embedding-0.6B scores higher (0.45), but the paired 95% interval for the difference, [-0.125, 0.045], includes 0.
+- **Chains: better than the twin and the spelling baselines.** For the ring chain, head nouns that form blocks of the order explain the result; see the negative results below.
+- **Axiom offsets: for commutativity, no better than spelling alone.** The model's commutative offsets (0.53) are less parallel than those of the names' character 3-grams (0.62), bag of words (0.67) and context-free token embeddings (0.71). Associativity is the exception: the model (0.43) is above all three.
+- **Ablations.**
+  - Removing the top d/100 principal components (the preregistered all-but-the-top variant) reverses the field map (ρ = -0.22).
+  - Averaging over all of a concept's tokens raises it (0.49).
+  - Dropping the concepts the frozen flag rules missed leaves it at 0.38.
+  - Templates that name the sub-field give 0.41, so leakage through the field name adds little.
+  - Without any domain context in the prompt, the space chain drops to 0.48 and the commutative offsets to 0.47.
+  - Continued math pretraining (Qwen2.5-Math-1.5B vs Qwen2.5-1.5B) shows no detectable change in the field map: the paired 95% interval is [-0.059, 0.017].
+
+Effect sizes with confidence intervals: [forest plot](#effect-sizes-for-every-confirmatory-and-added-test). Output examples for the method, the twin and the word-form baselines side by side: [at a glance](reports/figures/hero.png), [axiom offsets](#axiom-offsets-consistent-but-also-present-in-name-only-controls).
+
+### Concrete inputs and outputs
+
+**Input.** Each concept is placed last in 8 short prompts, so the concept's last token is the read-out point. These are real records from the prompt logs in the dataset ([field-neutral concepts](https://huggingface.co/datasets/BurnyCoder/geometry-of-mathematics-in-llms/blob/main/logs/20261029-062417_mvp_extract_prompts.jsonl), [families](https://huggingface.co/datasets/BurnyCoder/geometry-of-mathematics-in-llms/blob/main/logs/20261030-202522_mvp_extract_prompts.jsonl), [sub-field variant](https://huggingface.co/datasets/BurnyCoder/geometry-of-mathematics-in-llms/blob/main/logs/20261029-115533_mvp_extract_prompts.jsonl)). Each log also records the greedy next token, which serves only as a sanity check; no test uses it:
+
+| Prompt (the concept comes last) | Template set | Qwen3.5-2B next token | Random-init twin next token |
+|---|---|---|---|
+| In mathematics, the notion of **point of closure** | field-neutral | `is` | `停止` |
+| A mathematics textbook defines **point of closure** | field-neutral | `as` | `发布会上` |
+| In mathematics, the term **point of closure** | field-neutral | `refers` | `Zutaten` |
+| In general topology, the notion of **point of closure** | names the sub-field (leakage check) | `is` | `قيل` |
+| In abstract algebra, consider **commutative monoid** | family | `$` | `espan` |
+| A lecture on abstract algebra discussed **commutative monoid** | family | `theory` | `.link` |
+| Consider **commutative monoid** | no domain context | `$` | `korzy` |
+
+The trained model continues the prompts like mathematical text; the untrained twin emits unrelated tokens from its vocabulary.
+
+**Read-out.** For each prompt, the residual stream at the concept's last token is saved at every layer. The prompts of a template set are averaged, and the tests use the preregistered layer (relative depth 0.5).
+
+**Outputs compared with the ground truth** (Qwen3.5-2B):
+
+| Test | Ground truth or prediction | Qwen3.5-2B | Random-init twin | Picture |
+|---|---|---|---|---|
+| Field map | arXiv cross-listing distance (Ochiai) between 17 fields | ρ = 0.39 | ρ = -0.12 | [the map of mathematics](#the-map-of-mathematics) |
+| Space chain | the prespecified order T0 ⊃ T1 ⊃ Hausdorff ⊃ … ⊃ Banach ⊃ Hilbert | Robinson 0.65 | 0.33 | [chains](#shape-predictions-and-the-failed-calendar-controls) |
+| Commutativity | 6 pairs that differ only in commutativity, e.g. monoid → commutative monoid, group → abelian group | offset consistency 0.53 (X → zorbic X: 0.68) | 0.01 | [axiom GIF](#axiom-offsets-in-one-animation) |
+| Angles | a circle: 330° next to 0° | closure 2.11, an open path (prediction failed) | 0.80 | [angles](#shape-predictions-and-the-failed-calendar-controls) |
+| Lie group | both a group and a smooth manifold | "group" ranks 3 and "smooth manifold" 7 among 113 neighbours | 1 and 18 | [group objects](#axiom-offsets-consistent-but-also-present-in-name-only-controls) |
+
 ## Highlights
 
 *Every "n of 5" count below is computed from the results files (fact placeholders in `reports/readme_top_template.md`).*
@@ -124,6 +256,27 @@ The results are ordered by how well they survive the independent audit's word-fo
 **Methods findings.** Before touching LLM data, we simulated partial regression on distance matrices. When the nuisance matrix is only a proxy of a confounder, it rejects true nulls far too often. That is why the field-map tests are paired contrasts with concept-bootstrap CIs: H-A1 and H-A2 against the random-init twin, H-A3 between Qwen2.5-Math and its base model. The audit then showed that a random-init twin does not control for word form, because it can scramble even exact word composition (strongly in the Qwen3.5 twins): studies of concept geometry need name-only baselines too. A [second independent audit](reports/reviews/2026-11-22_independent_audit.md) recomputed every headline statistic from the activations with independent code (exact match), and found that the frozen flag rules let through 24 eponyms and non-concepts and 27 field roots inside compounds; the field map survives their removal in all 5 models.
 
 <!-- TOP:END -->
+
+## In plain language
+
+Picture each mathematical idea as a pin on a huge board inside the model, where ideas the model treats alike sit close together. We find where each pin sits by recording the model's internal activity while it reads a short sentence that ends in that idea. Then we ask three questions:
+- Do the pins for topology, algebra or statistics form neighbourhoods that match how mathematicians group their own papers on arXiv?
+- Do sequences that run from general to special, such as "T0 space → … → Hilbert space", line up in order?
+- Does adding the same rule, such as "commutative", move every structure the same way?
+
+To check that an answer comes from what the model learned, we repeat everything in two other settings: a copy of the model with random weights, and representations built only from how the names are spelled. The map of fields and the space sequence pass these checks. The "add a rule" directions mostly do not, because spelling alone produces them too. A longer plain-language summary is in [`reports/summary.md`](reports/summary.md).
+
+## For experts
+
+- **Representation.** For each item, the residual stream at its last token, averaged over 8 templates and centred. Concepts use the field-neutral templates; the ordered families and axiom profiles use the family templates. Confirmatory tests use the layer at relative depth 0.5, fixed in the preregistration; other layers are descriptive.
+- **Field map (H-A1).** Representational similarity analysis between the cosine RDM of the field centroids and arXiv Ochiai cross-listing distance, scored by Spearman ρ. Significance comes from a Mantel permutation test and a stratified paired concept bootstrap of Δρ against the random-init twin. H-A1 is supported when Mantel p < .05 and the Δ interval excludes 0.
+- **Hierarchy (H-A2).** Cophenetic correlation with a five-branch super-tree, compared with shuffled trees and with the twin.
+- **Shapes (H-B).**
+  - Chains: the Robinson score and leave-one-out order prediction (ridge), combined as an intersection-union test.
+  - Cycles: the closure ratio, and circle-template ρ against line-template ρ.
+- **Axiom offsets (H-B2).** Offset consistency: the mean pairwise cosine of the difference vectors between structures that differ in one axiom, against random pairs of the same structures.
+- **Multiplicity and scope.** Holm correction runs over the 8 preregistered confirmatory tests. Qwen3.5-2B is the confirmatory model; the other four checkpoints are robustness comparisons on the same items.
+- **Post-hoc audit.** It reruns the same statistics and nulls on name-only baselines: character 3-grams, a bag of words, and context-free token embeddings. It adds nonce modifiers, within-block chain order and extra twin seeds. Each addendum was committed before it ran.
 
 ## Results
 
@@ -347,23 +500,14 @@ For days and months, every model:
 
 ## How it works
 
-```mermaid
-flowchart LR
-  W[Wikipedia glossaries<br/>pinned revisions] --> C[concepts.csv<br/>flags: leak / eponym / polysemy<br/>pilot vs confirmatory]
-  A[arXiv metadata<br/>3.22M papers, categories column] --> D[field_distance.json<br/>Ochiai cross-listing]
-  F[families.yaml<br/>chains, angles, n-gons,<br/>axiom profiles] --> X
-  C --> X[extract.py<br/>8 templates per item<br/>residual stream, all layers]
-  M[5 base LLMs] --> X
-  R[random-init twins] --> X
-  X --> H1[field map<br/>centroid RSA, LOO clustering,<br/>hierarchy, specificity]
-  D --> H1
-  X --> H2[shapes<br/>line/circle, Robinson,<br/>LOO order, PC-plane cycles]
-  X --> H3[axiom profiles<br/>offset consistency,<br/>analogies]
-  X --> H4[axes, SAE, causal<br/>judges, Qwen-Scope,<br/>noise injection]
-  L[word-form baselines<br/>char 3-grams, word bag,<br/>layer-0 token bag] --> AU[audit<br/>same tests on spelling,<br/>within-block order,<br/>nonce modifiers, twin seeds]
-  X --> AU
-  H1 & H2 & H3 & H4 & AU --> REP[report + paper:<br/>tables, figures, README,<br/>site, PDF]
-```
+The pipeline is drawn in the [architecture figure and graph](#architecture) above.
+
+**What happens when you run it:**
+1. `run.py <phase> --config configs/<cfg>.yaml` loads the config and writes a timestamped log, `logs/<time>_<cfg>_<phase>.log`.
+2. `concepts` and `arxiv` build the inputs. `data/concepts.csv` comes from pinned Wikipedia glossary revisions, and `data/field_distance.json` from arXiv categories.
+3. `extract` loads each model and its random-init twin on the GPU and runs every prompt. It logs each prompt and the greedy next token to `logs/*_prompts.jsonl` and saves the residual-stream activations to `artifacts/acts/<model>/*.npz`.
+4. The analysis phases read only those activations and the ground truth. Each writes `results/<cfg>/<file>.json`, and each run records its git SHA, config hash, seed and library versions in `results/<cfg>/manifest.json`.
+5. `report` turns one config's results into tables, per-model figures and explorer data. `paper` merges all configs and regenerates four things: the cross-model figures, the README's generated blocks, the summary and reviews, and the paper.
 
 **Pipeline phases** (`python run.py <phase> --config configs/<cfg>.yaml`):
 
@@ -383,14 +527,21 @@ flowchart LR
 | `twins` | Independent audit: the confirmatory model's twin statistics over 5 random-init seeds (`configs/twin_seeds.yaml`) | `results/twin_seeds/twins.json` |
 | `recheck` | Second independent audit (post-hoc, cached activations only): H-A1 without the eponyms, non-concepts and field roots inside compounds that the frozen flag rules let through (`configs/flag_audit.yaml`), and a matched-modifier control for the held-out abelian test | `results/<cfg>/recheck.json` |
 | `report` | Tables, per-model figures and explorer data for one config | `reports/<cfg>_results.md`, `reports/figures/`, `site/data/{index,<model>}.json` |
-| `paper` | Cross-model figures (hero, depth curves, forest), the README blocks (axiom GIF, scorecard, highlights, results), `reports/summary.md`, `reports/audit_lexical.md`, `reports/reviews/*.md`, `paper/paper.md` and PDF, with every number and count resolved from the results JSON | `README.md`, `reports/summary.md`, `reports/audit_lexical.md`, `reports/reviews/`, `paper/` |
+| `paper` | Cross-model figures (hero, depth curves, forest, architecture, paper card), the README blocks (axiom GIF, scorecard, highlights, results), `reports/summary.md`, `reports/audit_lexical.md`, `reports/reviews/*.md`, `paper/paper.md` and PDF, with every number and count resolved from the results JSON | `README.md`, `reports/summary.md`, `reports/audit_lexical.md`, `reports/reviews/`, `paper/` |
 
-**Configs.**
-- `mvp` (confirmatory): Qwen3.5-2B-Base, plus the judges, causal and SAE phases.
-- `robustness`: Qwen3.5-0.8B, Qwen2.5-1.5B, Qwen2.5-Math-1.5B.
-- `gemma`: Gemma-4-E2B. Its 2.35B-parameter per-layer-embedding table (262,144 tokens × 256 × 35 layers, from the [model config](https://huggingface.co/google/gemma-4-E2B/blob/main/config.json)) stays in CPU RAM.
-- `mvp_variants`: Qwen3.5-2B with the exploratory template variants (field-revealing concept templates, no-domain family templates); results in `results/mvp_variants/`, figures in `reports/figures/mvp_variants/`.
-- `twin_seeds` (audit): four extra random-init twins of Qwen3.5-2B (seeds 1–4); run `extract` and `twins` only.
+**Run matrix.** Each config is one run. No model is trained: every run is inference plus analysis on released checkpoints and their random-init twins.
+
+| Config | Role | Models (Hugging Face id) | Random-init twin | Templates: concepts / families | Phases behind the shipped `results/` | Outputs | Status |
+|---|---|---|---|---|---|---|---|
+| `mvp` | Preregistered confirmatory run | [`Qwen/Qwen3.5-2B-Base`](https://huggingface.co/Qwen/Qwen3.5-2B-Base) | one | field-neutral / family; also extracts the two variant conditions that `mvp_variants` reads | `all`: every phase, including judges, Mathlib, axes, causal, SAE, text baselines and SMDS | `results/mvp/` | done |
+| `robustness` | Robustness checkpoints, and the H-A3 math-training contrast (Qwen2.5-Math-1.5B vs Qwen2.5-1.5B) | `Qwen/Qwen3.5-0.8B-Base`, `Qwen/Qwen2.5-1.5B`, `Qwen/Qwen2.5-Math-1.5B` | one per model | field-neutral / family | extract map hierarchy shapes chainfreq lattice structures posthoc compare lexical recheck report | `results/robustness/` | done |
+| `gemma` | Robustness, second model family | `google/gemma-4-E2B` | one | field-neutral / family | extract map hierarchy shapes chainfreq lattice structures posthoc lexical recheck report | `results/gemma/` | done |
+| `mvp_variants` | Exploratory template variants (optional) | `Qwen/Qwen3.5-2B-Base` | one | field-revealing (names the sub-field) / no domain context | extract map shapes chainfreq lattice structures posthoc lexical report | `results/mvp_variants/`, figures in `reports/figures/mvp_variants/` | done |
+| `twin_seeds` | Audit: spread of the confirmatory model's twin | `Qwen/Qwen3.5-2B-Base` | four extra twins, seeds 1–4 | field-neutral / family | extract twins | `results/twin_seeds/` | done |
+
+- **Shared settings** (in each `configs/<cfg>.yaml`): the confirmatory concept split, relative depth 0.5, 10,000 permutations, 2,000 bootstrap resamples and seed 0.
+- **Gemma-4-E2B on 8 GB:** its 2.35B-parameter per-layer-embedding table (262,144 tokens × 256 × 35 layers, from the [model config](https://huggingface.co/google/gemma-4-E2B/blob/main/config.json)) stays in CPU RAM.
+- **Planned, not run** (reasons in [`docs/deviations.md`](docs/deviations.md)): Qwen3.5-4B in 8-bit, whose random-init twin cannot be held in 8 GB; the optional OctoThinker pair; persistent homology, since no family has ≥ 30 points.
 
 ## Install and run
 
@@ -452,6 +603,27 @@ uv run python -m http.server 8791 --directory site
 - Extraction of a model and its twin, field-neutral and family conditions (`logs/*_extract.log`, first model load to last save): about 38 minutes for Qwen3.5-2B (its two exploratory template conditions took another 46 minutes) and 35 minutes for Qwen3.5-0.8B, both slowed because Qwen3.5's hybrid linear-attention layers run transformers' PyTorch `torch_chunk_gated_delta_rule` (neither the `fla` nor the `kernels` package is installed, so no fused kernel is used); about 17 minutes for Qwen2.5-1.5B and 16 for Qwen2.5-Math-1.5B; about 35 minutes for Gemma.
 - Analysis: the `shapes` phase, with its 10,000-permutation leave-one-out nulls, is the longest, about 23 minutes per model and its twin (`logs/*_shapes.log`); every other phase takes minutes.
 
+## Features
+
+- **Preregistered.** The hypotheses, metrics, layer and decision rules were frozen as git tag `prereg-v1` before any activation was extracted. Every later change is logged in [`docs/deviations.md`](docs/deviations.md), and post-hoc analyses are labelled as such.
+- **Five open base LLMs from two model families**, each with a random-init twin that has the same architecture and tokenizer.
+- **Name-only baselines** for every field-map, chain and axiom test: character 3-grams, a bag of words, and the model's context-free token embeddings. The field map also has fastText and Qwen3-Embedding baselines.
+- **Statistics:**
+  - Mantel and other permutation tests;
+  - a stratified paired concept bootstrap with BCa intervals;
+  - Freedman–Lane RDM regression;
+  - Holm correction;
+  - intersection-union tests for conjunctions.
+- **Prompt logging.** Every prompt and the model's greedy next token go to a timestamped JSONL log. The logs are [published with the dataset](https://huggingface.co/datasets/BurnyCoder/geometry-of-mathematics-in-llms/tree/main/logs).
+- **Provenance.** Each phase records its git SHA, config hash, seed and library versions in `results/<cfg>/manifest.json`.
+- **Generated documents.** Every number in the README's generated blocks, the summary, the reviews and the paper is resolved from `results/*/*.json`, and `tests/test_docs_regenerate.py` fails if any of them drifts.
+- **Independent checks.**
+  - `tests/test_independent_recompute.py` recomputes headline statistics with separate code.
+  - `python -m mathgeom.verification.run` reproduces the scientific audit's recalculations ([review](reports/reviews/2026-11-26_scientific_audit.md)).
+- **Interactive explorer** with rotatable 3-D views, a layer slider and a trained ↔ twin morph. `.github/workflows/pages.yml` deploys it to GitHub Pages.
+- **Accessible, reproducible figures.** The palette is checked for colour-vision deficiency, and PNG/PDF output is byte-stable across reruns.
+- **One 8 GB laptop GPU** is enough. Gemma's per-layer embeddings stay in CPU RAM.
+
 ## Repository layout
 
 | Path | Contents |
@@ -464,7 +636,7 @@ uv run python -m http.server 8791 --directory site
 | `src/mathgeom/geometry/` | Centering, all-but-the-top, RDMs; shape statistics; offset/analogy statistics |
 | `src/mathgeom/stats/` | Freedman–Lane RDM regression and BCa intervals (the stratified paired concept bootstrap is in `analyses/map_fields.py`) |
 | `src/mathgeom/analyses/` | Field map, hierarchy, shapes, axiom profiles, text baselines, SMDS fits, causal test, SAE, calibration simulations, the audit's word-form baselines (`lexical.py`) |
-| `src/mathgeom/report/` | Tables (`render.py`), the visual system (`style.py`: palette checked for colour-vision deficiency), shared figure data (`figdata.py`: unsupervised projections, exact low-dimensional axiom-profile coordinates), static figures (`figures/`), the explorer export (`site.py`), the audit's tables and decision rules (`audit.py`), and the paper/summary/README builder (`paper.py`; placeholders resolved from results) |
+| `src/mathgeom/report/` | Tables (`render.py`), the visual system (`style.py`: palette checked for colour-vision deficiency), shared figure data (`figdata.py`: unsupervised projections, exact low-dimensional axiom-profile coordinates), static figures (`figures/`; `figures/diagrams.py` draws the architecture figure and the paper card), the explorer export (`site.py`), the audit's tables and decision rules (`audit.py`), and the paper/summary/README builder (`paper.py`; placeholders resolved from results) |
 | `configs/` | `fields.yaml` (field ↔ glossary ↔ arXiv ↔ branch), `families.yaml` (ground truth with sources), `flag_audit.yaml` (concepts the frozen flag rules missed, hand-checked; second audit), run configs |
 | `docs/` | `prereg.md`, `deviations.md` (every post-hoc change), `data_card.md`, `figures.md` (figure catalogue, visual system, integrity rules, site data) |
 | `reports/` | Per-config results (generated), `summary.md` and `audit_lexical.md` (generated), `reviews/` (independent reviews, generated from their `*_template.md`), the two post-hoc addenda (`prereg_addendum_*.md`), `experiments.md` (learnings: what was tried and why) |
@@ -475,6 +647,19 @@ uv run python -m http.server 8791 --directory site
 ## Technologies
 
 PyTorch 2.14 (CUDA 13), Hugging Face `transformers` 5.x, `accelerate` and `huggingface_hub`, NumPy/SciPy/scikit-learn/statsmodels, pandas/pyarrow, [`smds`](https://github.com/UKPLab/supervised-multidimensional-scaling) (supervised MDS), BeautifulSoup with the MediaWiki API, wordfreq, the [infini-gram API](https://infini-gram.readthedocs.io/en/latest/api.html), matplotlib with adjustText (label placement), Plotly.js 2.35 (explorable article), pandoc and xelatex (paper), uv, GitHub Actions/Pages. Exact versions are pinned in `uv.lock`.
+
+## To-do
+
+Next steps. Most come from the limitations in the paper (§6) and from [`docs/deviations.md`](docs/deviations.md).
+- [ ] **Proof strategies.** Test whether composed proof strategies form manifolds and circuits as models solve harder problems; this is the next question in the introduction.
+- [ ] **Causal tests.** Steer or ablate the field-map and chain subspaces, with one shared perturbation for every candidate. The current noise-injection test was inconclusive, and it drew fresh noise for each candidate.
+- [ ] **Specificity.** Compare with non-math sub-fields of matched granularity rather than whole sciences.
+- [ ] **Word form.** Add stronger name-only baselines. Lexical cues beyond character 3-grams, bags of words and context-free token embeddings are not ruled out.
+- [ ] **Angles.** Preregister a search for a circular angle component in subspaces beyond the top-5 principal components.
+- [ ] **Twin seeds.** Add random-init seeds for the four robustness checkpoints; only the confirmatory model has five.
+- [ ] **Scale.** Run larger models (Qwen3.5-4B and up) on a GPU that holds both a model and its twin.
+- [ ] **Remaining planned items.** The OctoThinker pair, and persistent homology on families with ≥ 30 points.
+- [ ] **Paper.** Add the architecture figure to the paper.
 
 ## Related work this builds on
 
