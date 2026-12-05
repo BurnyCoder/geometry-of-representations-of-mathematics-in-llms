@@ -74,6 +74,25 @@ def test_scorecard_applies_every_preregistered_condition():
     assert not render.axiom_holm_ok(mp, sh, la, "m", "commutative")
 
 
+def test_comparison_table_reads_saved_results():
+    """README side-by-side table: method, controls, baselines and ablations come from results JSON; '—' marks a test
+    that a system was not run on (the bag of words has no chain statistic)."""
+    from mathgeom.report.paper import render_template
+
+    if not (ROOT / "results/twin_seeds/twins.json").exists():
+        pytest.skip("results not generated")
+    rows = {line.split(" | ")[1].strip("* "): line.split(" | ")[2:] for line in render_template("{{table:comparison:all}}").splitlines() if line.startswith("| ") and " | " in line}
+    load = lambda p: json.loads((ROOT / p).read_text(encoding="utf-8"))  # noqa: E731
+    mp, lx = load("results/mvp/map_fields.json")["qwen3.5-2b"]["math_primary"], load("results/mvp/lexical.json")["qwen3.5-2b"]
+    method = next(v for k, v in rows.items() if k.startswith("Qwen3.5-2B-Base"))
+    assert method[0] == f"{mp['rsa']['trained']:.2f}"
+    assert rows["Names' character 3-grams (spelling; no model)"][0] == f"{lx['field_map']['rsa']['char3']:.2f}"
+    bag = rows["Names' bag of words (no model)"]
+    assert bag[1] == bag[2] == "—" and bag[4] == f"{lx['group_like']['offsets']['word_bag']['commutative']['consistency']:.2f}"
+    abtt = next(v for k, v in rows.items() if k.startswith("All-but-the-top"))
+    assert abtt[0] == f"{mp['variants']['abtt']:.2f}"
+
+
 def test_readme_has_no_repeated_paragraph():
     paras = [p.strip() for p in re.split(r"\n\s*\n", (ROOT / "README.md").read_text(encoding="utf-8")) if p.strip()]
     repeated = [a for a, b in zip(paras, paras[1:]) if a == b]

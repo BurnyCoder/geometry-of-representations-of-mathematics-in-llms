@@ -144,6 +144,23 @@ def test_cross_model_extra_figures_render(tmp_path):
         assert rw["ci"] == saved_ci and rw["holm"] is None
 
 
+def test_readme_diagrams_render_and_read_results(tmp_path):
+    """README architecture figure and paper card render; the card's numbers are the saved results, not typed."""
+    from mathgeom.config import ROOT
+    from mathgeom.report.figures import diagrams
+    from mathgeom.report.paper import _results
+
+    if not all((ROOT / "results" / c / "map_fields.json").exists() for c in ("mvp", "robustness", "gemma")):
+        pytest.skip("results not generated")
+    r, conf = _results("all"), "qwen3.5-2b"
+    assert diagrams.build(r, tmp_path, 8, 0.5) == ["architecture", "paper_card"]
+    assert all((tmp_path / f"{stem}.png").stat().st_size > 0 for stem in ("architecture", "paper_card"))
+    tiles = {title: (verdict, value) for verdict, title, value, _ in diagrams.card_tiles(r, conf)}
+    assert {v for v, _ in tiles.values()} <= {"yes", "mixed", "no"}
+    assert f"ρ = {r['map_fields'][conf]['math_primary']['rsa']['trained']:.2f}" in tiles["Fields form a map like arXiv's"][1]
+    assert f"{r['shapes'][conf]['angles']['closure']:.2f}" in tiles["Angles do not form a circle"][1]
+
+
 def test_turntable_gif_renders(tmp_path):
     """README turntable (2 frames here): needs the cached activations, skipped without them."""
     from mathgeom.config import load_config

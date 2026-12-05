@@ -17,6 +17,55 @@
 
 *Interactive version, with hover details and filters: [scorecard](https://burnycoder.github.io/geometry-of-representations-of-mathematics-in-llms/#fig-scorecard).*
 
+### Method vs baselines, controls and ablations
+
+One row per system, one column per test, all for the confirmatory model unless a row names another checkpoint. The method is the trained model's residual stream. Controls are models or nulls without learning. Baselines are other representations of the same names. Ablations change one part of the method.
+
+{{table:comparison:all}}
+
+**Where the method does better or worse, in plain words:**
+- **Better than its untrained twin on every test except angles.** The trained model's field map, chains and axiom offsets all exceed the random-init twin and the four extra twin seeds. On angles the twin comes *closer* to the predicted circle (closure {{num:mvp.shapes.qwen3.5-2b__random.angles.closure:.2f}} vs {{num:mvp.shapes.qwen3.5-2b.angles.closure:.2f}}). But the twin's bare numerals also fit the circle template better than a line, so this is no evidence of a learned circle.
+- **Field map: better than every name-only representation and fastText, about level with a text-embedding model.** The trained model reaches ρ = {{num:mvp.map_fields.qwen3.5-2b.math_primary.rsa.trained:.2f}}, against {{num:mvp.lexical.qwen3.5-2b.field_map.rsa.char3:.2f}} for the names' spelling and {{num:mvp.lexical.qwen3.5-2b.field_map.rsa.layer0_bag:.2f}} for its own context-free token embeddings. On the concepts fastText covers, the scores are {{num:mvp.baselines.qwen3.5-2b.fasttext_covered.rsa.llm_trained:.2f}} for the model and {{num:mvp.baselines.qwen3.5-2b.fasttext_covered.rsa.fasttext:.2f}} for fastText. Qwen3-Embedding-0.6B scores higher ({{num:mvp.baselines.qwen3.5-2b.all_primary.rsa.qwen3_embedding:.2f}}), but the paired 95% interval for the difference, [{{num:mvp.baselines.qwen3.5-2b.all_primary.boot.delta_vs_qwen3_embedding.ci.0:.3f}}, {{num:mvp.baselines.qwen3.5-2b.all_primary.boot.delta_vs_qwen3_embedding.ci.1:.3f}}], includes 0.
+- **Chains: better than the twin and the spelling baselines.** For the ring chain, head nouns that form blocks of the order explain the result; see the negative results below.
+- **Axiom offsets: for commutativity, no better than spelling alone.** The model's commutative offsets ({{num:mvp.lattice.qwen3.5-2b.group_like.offsets.commutative.consistency:.2f}}) are less parallel than those of the names' character 3-grams ({{num:mvp.lexical.qwen3.5-2b.group_like.offsets.char3.commutative.consistency:.2f}}), bag of words ({{num:mvp.lexical.qwen3.5-2b.group_like.offsets.word_bag.commutative.consistency:.2f}}) and context-free token embeddings ({{num:mvp.lexical.qwen3.5-2b.group_like.offsets.layer0_bag.commutative.consistency:.2f}}). Associativity is the exception: the model ({{num:mvp.lattice.qwen3.5-2b.group_like.offsets.associative.consistency:.2f}}) is above all three.
+- **Ablations.**
+  - Removing the top d/100 principal components (the preregistered all-but-the-top variant) reverses the field map (ρ = {{num:mvp.map_fields.qwen3.5-2b.math_primary.variants.abtt:.2f}}).
+  - Averaging over all of a concept's tokens raises it ({{num:mvp.map_fields.qwen3.5-2b.math_primary.variants.pool:.2f}}).
+  - Dropping the concepts the frozen flag rules missed leaves it at {{num:mvp.recheck.qwen3.5-2b.flag_sensitivity.strict.rsa.trained:.2f}}.
+  - Templates that name the sub-field give {{num:mvp_variants.map_fields.qwen3.5-2b.math_primary.rsa.trained:.2f}}, so leakage through the field name adds little.
+  - Without any domain context in the prompt, the space chain drops to {{num:mvp_variants.shapes.qwen3.5-2b.space_chain.robinson:.2f}} and the commutative offsets to {{num:mvp_variants.lattice.qwen3.5-2b.group_like.offsets.commutative.consistency:.2f}}.
+  - Continued math pretraining (Qwen2.5-Math-1.5B vs Qwen2.5-1.5B) shows no detectable change in the field map: the paired 95% interval is [{{num:robustness.compare.qwen2.5-math-1.5b_vs_qwen2.5-1.5b.boot.delta_vs_qwen2.5-1.5b.ci.0:.3f}}, {{num:robustness.compare.qwen2.5-math-1.5b_vs_qwen2.5-1.5b.boot.delta_vs_qwen2.5-1.5b.ci.1:.3f}}].
+
+Effect sizes with confidence intervals: [forest plot](#effect-sizes-for-every-confirmatory-and-added-test). Output examples for the method, the twin and the word-form baselines side by side: [at a glance](reports/figures/hero.png), [axiom offsets](#axiom-offsets-consistent-but-also-present-in-name-only-controls).
+
+### Concrete inputs and outputs
+
+**Input.** Each concept is placed last in 8 short prompts, so the concept's last token is the read-out point. These are real records from the prompt logs in the dataset ([field-neutral concepts](https://huggingface.co/datasets/BurnyCoder/geometry-of-mathematics-in-llms/blob/main/logs/20261029-062417_mvp_extract_prompts.jsonl), [families](https://huggingface.co/datasets/BurnyCoder/geometry-of-mathematics-in-llms/blob/main/logs/20261030-202522_mvp_extract_prompts.jsonl), [sub-field variant](https://huggingface.co/datasets/BurnyCoder/geometry-of-mathematics-in-llms/blob/main/logs/20261029-115533_mvp_extract_prompts.jsonl)). Each log also records the greedy next token, which serves only as a sanity check; no test uses it:
+
+| Prompt (the concept comes last) | Template set | Qwen3.5-2B next token | Random-init twin next token |
+|---|---|---|---|
+| In mathematics, the notion of **point of closure** | field-neutral | `is` | `停止` |
+| A mathematics textbook defines **point of closure** | field-neutral | `as` | `发布会上` |
+| In mathematics, the term **point of closure** | field-neutral | `refers` | `Zutaten` |
+| In general topology, the notion of **point of closure** | names the sub-field (leakage check) | `is` | `قيل` |
+| In abstract algebra, consider **commutative monoid** | family | `$` | `espan` |
+| A lecture on abstract algebra discussed **commutative monoid** | family | `theory` | `.link` |
+| Consider **commutative monoid** | no domain context | `$` | `korzy` |
+
+The trained model continues the prompts like mathematical text; the untrained twin emits unrelated tokens from its vocabulary.
+
+**Read-out.** For each prompt, the residual stream at the concept's last token is saved at every layer. The prompts of a template set are averaged, and the tests use the preregistered layer (relative depth 0.5).
+
+**Outputs compared with the ground truth** (Qwen3.5-2B):
+
+| Test | Ground truth or prediction | Qwen3.5-2B | Random-init twin | Picture |
+|---|---|---|---|---|
+| Field map | arXiv cross-listing distance (Ochiai) between {{num:mvp.map_fields.qwen3.5-2b.math_primary.n_fields}} fields | ρ = {{num:mvp.map_fields.qwen3.5-2b.math_primary.rsa.trained:.2f}} | ρ = {{num:mvp.map_fields.qwen3.5-2b.math_primary.rsa.random_init:.2f}} | [the map of mathematics](#the-map-of-mathematics) |
+| Space chain | the prespecified order T0 ⊃ T1 ⊃ Hausdorff ⊃ … ⊃ Banach ⊃ Hilbert | Robinson {{num:mvp.shapes.qwen3.5-2b.space_chain.robinson:.2f}} | {{num:mvp.shapes.qwen3.5-2b__random.space_chain.robinson:.2f}} | [chains](#shape-predictions-and-the-failed-calendar-controls) |
+| Commutativity | {{num:mvp.lattice.qwen3.5-2b.group_like.offsets.commutative.n_pairs}} pairs that differ only in commutativity, e.g. monoid → commutative monoid, group → abelian group | offset consistency {{num:mvp.lattice.qwen3.5-2b.group_like.offsets.commutative.consistency:.2f}} (X → zorbic X: {{num:mvp.lexical.qwen3.5-2b.nonce_modifier.zorbic.trained.consistency:.2f}}) | {{num:mvp.lattice.qwen3.5-2b__random.group_like.offsets.commutative.consistency:.2f}} | [axiom GIF](#axiom-offsets-in-one-animation) |
+| Angles | a circle: 330° next to 0° | closure {{num:mvp.shapes.qwen3.5-2b.angles.closure:.2f}}, an open path (prediction failed) | {{num:mvp.shapes.qwen3.5-2b__random.angles.closure:.2f}} | [angles](#shape-predictions-and-the-failed-calendar-controls) |
+| Lie group | both a group and a smooth manifold | "group" ranks {{num:mvp.structures.qwen3.5-2b.group_objects.parent_ranks.Lie group.0}} and "smooth manifold" {{num:mvp.structures.qwen3.5-2b.group_objects.parent_ranks.Lie group.1}} among {{num:mvp.structures.qwen3.5-2b.group_objects.pool_size}} neighbours | {{num:mvp.structures.qwen3.5-2b__random.group_objects.parent_ranks.Lie group.0}} and {{num:mvp.structures.qwen3.5-2b__random.group_objects.parent_ranks.Lie group.1}} | [group objects](#axiom-offsets-consistent-but-also-present-in-name-only-controls) |
+
 ## Highlights
 
 *Every "n of 5" count below is computed from the results files (fact placeholders in `reports/readme_top_template.md`).*

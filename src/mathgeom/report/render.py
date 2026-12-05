@@ -554,6 +554,73 @@ def table_baselines(b: dict) -> str:
     return "\n".join(rows)
 
 
+def table_comparison(r: dict, rv: dict, rt: dict, key: str = "qwen3.5-2b") -> str:
+    """Systems × metrics for the confirmatory model at its pre-registered layer: the method (trained residual
+    stream) beside its controls, name-only baselines and ablations, for the README's side-by-side comparison.
+
+    Global context: r is the five-model merge (paper._results("all")), rv the mvp_variants results (other
+    templates) and rt the twin_seeds results. Every cell is read from those JSON files, never typed; "—" marks a
+    system that was not run on that test. Significance and Holm decisions stay in the scorecard."""
+    sh, la, lx, mp = r["shapes"], r["lattice"], r["lexical"][key], r["map_fields"][key]["math_primary"]
+    f = lambda x: "—" if x is None else x if isinstance(x, str) else f"{x + 0.0:.2f}".replace("-0.00", "0.00")  # noqa: E731
+    span = lambda xs: f"{f(min(xs))} to {f(max(xs))}"  # noqa: E731  (range over the four extra twin seeds)
+
+    def row(group, name, field=None, space=None, ring=None, assoc=None, comm=None, angles=None):
+        return f"| {group} | {name} | " + " | ".join(map(f, (field, space, ring, assoc, comm, angles))) + " |"
+
+    def checkpoint(k, group, name):  # a trained checkpoint or a twin, with every test (k ends in "__random" for a twin)
+        g, base = la[k]["group_like"]["offsets"], k.replace("__random", "")
+        field = r["map_fields"][base]["math_primary"]["rsa"]["random_init" if k != base else "trained"]
+        return row(group, name, field, sh[k]["space_chain"]["robinson"], sh[k]["ring_chain"]["robinson"],
+                   g["associative"]["consistency"], g["commutative"]["consistency"], sh[k]["angles"]["closure"])
+
+    def offs(o):  # (associative, commutative) offset consistency
+        return o["associative"]["consistency"], o["commutative"]["consistency"]
+
+    seeds = [v for s, v in rt["twins"][key].items() if s.startswith("seed") and s != "seed0"]  # seed0 is the main twin
+    null = la[key]["group_like"]["offsets"]
+    ft, emb = r["baselines"][key]["fasttext_covered"], r["baselines"][key]["all_primary"]
+    strict, primary = (r["recheck"][key]["flag_sensitivity"][s] for s in ("strict", "primary"))
+    vs, vl = rv["shapes"][key], rv["lattice"][key]["group_like"]["offsets"]
+    a2 = la[key]["audit2"]["group_like_offsets"]
+    lex = lambda b, fam: lx["chains"][fam].get(b, {}).get("robinson" if fam != "angles" else "closure")  # noqa: E731
+    rows = ["| Group | System | Field map ρ with arXiv ↑ | Space chain Robinson ↑ | Ring chain Robinson ↑ | Associative offsets ↑ | Commutative offsets ↑ | Angles closure (circle < 2) |",
+            "|---|---|---|---|---|---|---|---|",
+            checkpoint(key, "**Method**", "**Qwen3.5-2B-Base, residual stream at the concept's last token**"),
+            checkpoint(key + "__random", "Control", "Random-init twin (same architecture and tokenizer, no learning)"),
+            row("Control", f"{len(seeds)} more random-init twins (other seeds; range)", span([s["field_rho"] for s in seeds]),
+                span([s["chains"]["space_chain"]["robinson"] for s in seeds]), span([s["chains"]["ring_chain"]["robinson"] for s in seeds]),
+                span([s["offsets"]["associative"]["consistency"] for s in seeds]), span([s["offsets"]["commutative"]["consistency"] for s in seeds])),
+            row("Control", "Null, 95th percentile (permutation for chains, random pairs for offsets)", None, sh[key]["space_chain"]["robinson_null95"],
+                sh[key]["ring_chain"]["robinson_null95"], null["associative"]["null95"], null["commutative"]["null95"]),
+            row("Baseline", "Names' character 3-grams (spelling; no model)", lx["field_map"]["rsa"]["char3"], lex("char3", "space_chain"),
+                lex("char3", "ring_chain"), *offs(lx["group_like"]["offsets"]["char3"]), lex("char3", "angles")),
+            row("Baseline", "Names' bag of words (no model)", lx["field_map"]["rsa"]["word_bag"], None, None, *offs(lx["group_like"]["offsets"]["word_bag"])),
+            row("Baseline", "The model's own input embeddings, summed over the name's tokens (no context)", lx["field_map"]["rsa"]["layer0_bag"],
+                lex("layer0_bag", "space_chain"), lex("layer0_bag", "ring_chain"), *offs(lx["group_like"]["offsets"]["layer0_bag"]), lex("layer0_bag", "angles")),
+            row("Baseline", "Same model, layer 0 (embedding output in the prompt)", mp["rsa"]["layer0"]),
+            row("Baseline", "Qwen3-Embedding-0.6B (text-embedding model)", emb["rsa"]["qwen3_embedding"]),
+            row("Baseline", f"fastText word vectors, on the {ft['n']} concepts they cover (Qwen3.5-2B on the same concepts: {f(ft['rsa']['llm_trained'])})", ft["rsa"]["fasttext"]),
+            row("Ablation", "Read-out: mean over the concept's tokens instead of its last token", mp["variants"]["pool"], None, None, *offs(a2["pool"])),
+            row("Ablation", "All-but-the-top: the top d/100 principal components removed (pre-registered variant)", mp["variants"]["abtt"]),
+            row("Ablation", "Token-count direction projected out", None, None, None, *offs(a2["length_projected"])),
+            row("Ablation", f"Concepts the frozen flag rules missed removed ({strict['n']} of {primary['n']} concepts kept; second audit)", strict["rsa"]["trained"]),
+            row("Ablation", "Templates that name the sub-field (leakage check)", rv["map_fields"][key]["math_primary"]["rsa"]["trained"]),
+            row("Ablation", "Family templates without any domain context", None, vs["space_chain"]["robinson"], vs["ring_chain"]["robinson"], *offs(vl), vs["angles"]["closure"]),
+            checkpoint("qwen2.5-1.5b", "Ablation: math training", "Qwen2.5-1.5B (base checkpoint)"),
+            checkpoint("qwen2.5-math-1.5b", "Ablation: math training", "Qwen2.5-Math-1.5B (Qwen2.5-1.5B with continued math pretraining)")]
+    legend = ("Qwen3.5-2B-Base at its pre-registered layer (relative depth 0.5) unless the row names another checkpoint. "
+              "**Field map ρ:** Spearman correlation between the field-centroid distance matrix and arXiv cross-listing distance. "
+              "**Robinson:** the fraction of ordered triples i < j < k whose outer distance is the largest (1 = perfectly ordered, about 1/3 for random labels). "
+              "**Offsets:** mean cosine between the difference vectors of structure pairs that differ only in that axiom (1 = parallel). "
+              "**Angles closure:** d(0°, 330°) divided by the mean neighbour step; the pre-registered circle needed < 2 together with circle ρ > line ρ. "
+              "↑ higher means closer to the ground truth. — not run on that test: the bag of words gives one-word chain items a constant distance matrix; "
+              "the extra twin seeds were not run on angles; the text-embedding baselines, layer 0, all-but-the-top and the concept-set and sub-field-template ablations "
+              "are field-map analyses; the read-out and token-count ablations cover only the columns shown. "
+              "Significance, Holm decisions and confidence intervals: the scorecard above and the results tables below.")
+    return "\n".join(rows + ["", legend])
+
+
 def table_smds(s: dict) -> str:
     rows = ["| Family | Model | SMDS line score (null95, p) | SMDS discrete-circle score (null95, p) | preferred (vs null) |", "|---|---|---|---|---|"]
     fams = [k for k in next(iter(s.values())) if k != "primary_layer"]
