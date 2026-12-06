@@ -6,7 +6,7 @@ are accounted for. Partial Mantel tests are known to inflate type-I error when
 nuisance matrices are structured (Guillot & Rousset 2013, Methods Ecol. Evol.,
 https://doi.org/10.1111/2041-210X.12018), so we use multiple regression on distance
 matrices (Lichstein 2007, https://doi.org/10.1007/s11258-006-9126-3) with the
-Freedman–Lane permutation scheme (Freedman & Lane 1983; compared in Anderson &
+Freedman–Lane permutation scheme (Freedman & Lane 1983, https://doi.org/10.1080/07350015.1983.10509354; compared in Anderson &
 Legendre 1999, https://doi.org/10.1080/00949659908811936): fit the reduced
 (nuisance-only) model, permute *concept labels* of its residual matrix (rows and
 columns together, preserving the matrix dependence structure), add the fitted values
@@ -124,7 +124,7 @@ def rdm_regression(
     return RDMRegressionResult(
         beta=float(beta_obs[0]),
         t=float(t_obs[0]),
-        p=(1 + exceed) / (1 + n_perm),  # Phipson & Smyth 2010 correction, never exactly 0
+        p=(1 + exceed) / (1 + n_perm),  # Phipson & Smyth 2010 (https://doi.org/10.2202/1544-6115.1585), never exactly 0
         n_perm=n_perm,
         betas={k: float(v) for k, v in zip(names, all_b[1:])},
         r2=float(r2),

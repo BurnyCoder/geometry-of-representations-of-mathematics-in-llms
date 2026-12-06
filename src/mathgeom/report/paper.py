@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+from shutil import copyfile
 import subprocess
 
 import yaml
@@ -199,7 +200,7 @@ def build_readme_block() -> None:
 def build_data_card() -> None:
     card = ROOT / "docs/data_card.md"
     template = (ROOT / "reports/data_card_results_template.md").read_text(encoding="utf-8")
-    block = "<!-- VERIFIED:START -->\n" + render_template(template).strip() + "\n<!-- VERIFIED:END -->"
+    block = "<!-- VERIFIED:START -->\n" + render_template(template, fig_prefix="reports/figures/").strip() + "\n<!-- VERIFIED:END -->"
     content, n = re.subn(r"<!-- VERIFIED:START -->.*?<!-- VERIFIED:END -->", lambda _: block,
                          card.read_text(encoding="utf-8"), flags=re.S)
     if n != 1:
@@ -220,5 +221,5 @@ def build_paper() -> None:
     r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT / "paper")
     if r.returncode != 0:
         raise RuntimeError(f"pandoc failed: {r.stderr[-2000:]}")
-    else:
-        log.info("paper built: %s", pdf)
+    copyfile(pdf, ROOT / "reports" / "paper.pdf")
+    log.info("paper built: %s (copied to reports/paper.pdf)", pdf)

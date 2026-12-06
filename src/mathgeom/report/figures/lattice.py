@@ -138,8 +138,8 @@ def draw_explainer(X: dict, names: list[str], bits: np.ndarray, axioms: list[str
     V = _views3d(X)
     a_i = axioms.index(show)
     pairs = axiom_pairs(bits, a_i)
-    fig = plt.figure(figsize=(17, 6.0))
-    gs = fig.add_gridspec(2, 5, width_ratios=[1.0, 1.7, 1.15, 0.8, 0.8], hspace=0.45, wspace=0.18)
+    fig = plt.figure(figsize=(17.6, 6.2))
+    gs = fig.add_gridspec(2, 5, width_ratios=[1.0, 1.75, 1.25, 0.8, 0.8], hspace=0.45, wspace=0.28)
     # 1 · the ground truth
     draw_schematic(fig.add_subplot(gs[:, 0]), names, bits, axioms)
     fig.axes[-1].set_title("1 · Required axioms of sampled structures", fontsize=9.5)
@@ -185,7 +185,7 @@ def draw_explainer(X: dict, names: list[str], bits: np.ndarray, axioms: list[str
             s.set_visible(False)
         o, w = off["trained"][name], off["random_init"][name]
         ax.set_title(f"{AX_LABEL[name]}", fontsize=8)
-        ax.set_xlabel(f"consistency {o['consistency']:.2f} ({S.fmt_p(o['p'])})\ntwin {w['consistency']:.2f}", fontsize=6.6, color=S.INK2)
+        ax.set_xlabel(f"consistency {o['consistency']:.2f} (raw {S.fmt_p(o['p'])})\ntwin {w['consistency']:.2f}", fontsize=6.5, color=S.INK2)
     fig.text(0.70, 0.97, "4 · Measure in the full space: angle of each arrow to the others' mean", fontsize=9.5, weight="bold", ha="left")
     fig.text(0.70, 0.935, "model above the dashed line (blue), twin below (grey); 0° = same direction, 90° = unrelated", fontsize=7, color=S.INK2, ha="left")
     return fig
@@ -285,7 +285,7 @@ def draw_cosines(oms: dict, axioms: list[str], la_key: dict, la_twin: dict, titl
         if lex:
             ax.scatter(lex[name]["consistency"], yi + 0.18, marker="x", color=S.ORANGE, s=36, zorder=4, linewidths=1.5, label="names' character 3-grams (no model)" if yi == y[0] else None)
         ax.scatter(o["consistency"], yi, color=S.BLUE, s=42, zorder=4, label="trained" if yi == y[0] else None)
-        ax.text(1.0, yi, S.fmt_p(o["p"]), fontsize=6.8, color=S.INK2, va="center", ha="right")
+        ax.text(1.0, yi, f"raw {S.fmt_p(o['p'])}", fontsize=6.6, color=S.INK2, va="center", ha="right")
     ax.axvline(0, color=S.AXIS, lw=0.7)
     ax.set_yticks(y, [AX_LABEL[a] for a in axioms], fontsize=7.5)
     ax.set_xlim(-0.25, 1.0)
@@ -307,7 +307,7 @@ def build(cfg, la: dict, outdir) -> list[str]:
         Lp = la[key]["primary_layer"]
         X = {"trained": figdata.family_acts(cfg, key, "group_like", names)[:, Lp], "random_init": figdata.family_acts(cfg, f"{key}__random", "group_like", names)[:, Lp]}
         Ps = {k: figdata.unit_rms(figdata.pca(v)) for k, v in X.items()}
-        notes = {k: {a: f"consistency {la[kk]['group_like']['offsets'][a]['consistency']:.2f} ({S.fmt_p(la[kk]['group_like']['offsets'][a]['p'])})" for a in axioms}
+        notes = {k: {a: f"consistency {la[kk]['group_like']['offsets'][a]['consistency']:.2f} (raw {S.fmt_p(la[kk]['group_like']['offsets'][a]['p'])})" for a in axioms}
                  for k, kk in (("trained", key), ("random_init", f"{key}__random"))}
         out.append(S.save(draw_facets(Ps, names, bits, axioms, notes), outdir, f"lattice_axes_{key}"))
         Vt = figdata.pcs_by_layer(np.stack([X["trained"], X["trained"]], 1), 1, k=3)[0]  # own PCs; the twin's signs aligned to it

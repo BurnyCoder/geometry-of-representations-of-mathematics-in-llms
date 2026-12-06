@@ -127,8 +127,7 @@ def draw_hero(r: dict, fam3d: dict, lat3d: dict, fmap: dict, conf: str):
     notes = {"days": f"full-space calendar controls failed\npost-hoc order {ph[conf]['pc_plane_cycle']['days'][Lp - 1]['score']:.2f} (twin {ph[conf + '__random']['pc_plane_cycle']['days'][Lp - 1]['score']:.2f})",
              "angles": f"d(0°, 330°) = {sh[conf]['angles']['closure']:.2f} × neighbour step (twin {sh[conf + '__random']['angles']['closure']:.2f})",
              "ring_chain": f"Robinson {sh[conf]['ring_chain']['robinson']:.2f} (twin {sh[conf + '__random']['ring_chain']['robinson']:.2f});\nwithin the 6 '... domain' items p = {rw['robinson_p']:.2f}",
-             "space_chain": f"Robinson {sh[conf]['space_chain']['robinson']:.2f} (twin {sh[conf + '__random']['space_chain']['robinson']:.2f});\nwithin blocks p = "
-             + " / ".join(f"{v['trained']['robinson_p']:.3f}" for v in sb.values())}
+             "space_chain": f"Robinson {sh[conf]['space_chain']['robinson']:.2f} (twin {sh[conf + '__random']['space_chain']['robinson']:.2f});\nblocks: sep p = {sb['T0_to_normal']['trained']['robinson_p']:.3f}, metric p = {sb['metrizable_to_Hilbert']['trained']['robinson_p']:.3f}"}
     titles = {"days": "E · Days: post-hoc projection", "angles": "Angles: full-space rule failed", "ring_chain": "Ring chain: grouped by head noun", "space_chain": "Space chain: an ordered path"}
     for col, f in enumerate(("days", "angles", "ring_chain", "space_chain")):
         ax = fig.add_subplot(gs[2, col], projection="3d")
@@ -171,7 +170,7 @@ def draw_depth(r: dict):
         ax.set_xlim(0, 1)
     axes[0].set_ylabel("ρ with arXiv distances", fontsize=7.5)
     axes[0].text(0.52, axes[0].get_ylim()[1] * 0.95, "pre-registered\nlayer", fontsize=6.3, color=S.MUTED, va="top")
-    axes[-1].text(0.98, mp[KEYS[-1]]["math_primary"]["layer_curve"]["max_null95"] + 0.01, "max-over-layers\nnull, 95th pct", fontsize=6.3, color=S.MUTED, ha="right", va="bottom")
+    axes[-1].text(0.98, mp[KEYS[-1]]["math_primary"]["layer_curve"]["max_null95"] - 0.015, "max-over-layers\nnull, 95th pct", fontsize=6.3, color=S.MUTED, ha="right", va="top")
     axes[-1].legend(loc="lower right", fontsize=6.5)
     fig.tight_layout(w_pad=0.6)
     return fig
@@ -263,7 +262,11 @@ def draw_group_objects(r: dict):
             ax.plot([g, m], [yi + off, yi + off], color=col, lw=1, alpha=0.5)
             ax.scatter(g, yi + off, color=col, s=26, marker="o", zorder=3)
             ax.scatter(m, yi + off, color=col, s=30, marker="D", zorder=3)
+    from matplotlib.ticker import FixedFormatter, FixedLocator
+
     ax.set_xscale("log")
+    ax.xaxis.set_major_locator(FixedLocator([1, 2, 5, 10, 20, 50]))
+    ax.xaxis.set_major_formatter(FixedFormatter(["1", "2", "5", "10", "20", "50"]))
     ax.set_yticks(y, [S.MODEL[k] for k in KEYS], fontsize=7.5)
     ax.set_xlabel(f"rank among {st[KEYS[0]]['group_objects']['pool_size']} family items (1 = nearest, log scale)", fontsize=7)
     ax.scatter([], [], color=S.INK2, marker="o", label="“group”"), ax.scatter([], [], color=S.INK2, marker="D", label="“smooth manifold”")
@@ -305,7 +308,10 @@ def build(r: dict, cfg_conf, outdir, *, saved_field_map=None) -> list[str]:
             "edges": figdata.neighbour_edges(setup["arxiv"])}
     if saved_field_map is not None:
         return [S.save(draw_hero(r, fam3d, lat3d, fmap, conf), outdir, "hero"),
-                S.save(draw_forest(r), outdir, "forest")]
+                S.save(draw_depth(r), outdir, "depth_curves"),
+                S.save(draw_forest(r), outdir, "forest"),
+                S.save(draw_group_objects(r), outdir, "group_objects"),
+                S.save(draw_partial_operation(r, conf), outdir, "partial_operation")]
     return [S.save(draw_hero(r, fam3d, lat3d, fmap, conf), outdir, "hero"), S.save(draw_depth(r), outdir, "depth_curves"), S.save(draw_forest(r), outdir, "forest"),
             S.save(draw_group_objects(r), outdir, "group_objects"), S.save(draw_partial_operation(r, conf), outdir, "partial_operation"),
             save_turntable(cfg_conf, conf, Lp, outdir),  # README 3-D turntable, confirmatory model only (≈1.5 MB per GIF)

@@ -32,7 +32,7 @@ FIELD = {"general_topology": "general topology", "group_theory": "group theory",
          "probability_statistics": "probability & statistics", "numerical_analysis": "numerical analysis", "game_theory": "game theory"}
 BRANCH = {"algebra_number_theory": "algebra & number theory", "geometry_topology": "geometry & topology", "analysis": "analysis",
           "foundations_discrete": "foundations & discrete", "applied": "applied"}
-FAMILY = {"days": "Days of the week", "months": "Months", "ring_chain": "Ring chain\nrng ⊃ ring ⊃ … ⊃ alg. closed field", "space_chain": "Space chain\nT0 ⊃ T1 ⊃ … ⊃ Hilbert",
+FAMILY = {"days": "Days of the week", "months": "Months", "ring_chain": "Ring chain\nrng ⊃ ring ⊃ … ⊃ alg. closed field", "space_chain": "Space chain\nT0 → T1 → … → Hilbert",
           "number_systems": "Number systems\nℕ ⊂ ℤ ⊂ … ⊂ octonions", "ngons": "n-gons\ntriangle … dodecagon", "dimensions": "Dimensions\nzero- … ten-dimensional", "angles": "Angles\n0° … 330°"}
 
 

@@ -18,9 +18,9 @@ import yaml
 from scipy.spatial.distance import pdist, squareform
 from scipy.stats import spearmanr
 
-from mathgeom.config import ROOT
+from mathgeom.config import ROOT, load_config
 
-ACTS = ROOT / "artifacts" / "acts"
+ACTS = load_config(ROOT / "configs" / "mvp.yaml").artifacts / "acts"
 MODELS = {"qwen3.5-2b": "mvp", "qwen3.5-0.8b": "robustness", "qwen2.5-1.5b": "robustness", "qwen2.5-math-1.5b": "robustness", "gemma-4-e2b": "gemma"}
 
 

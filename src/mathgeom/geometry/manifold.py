@@ -39,7 +39,7 @@ def template_fit(D: np.ndarray, order: np.ndarray, kind: str) -> float:
 def robinson_score(D: np.ndarray, order: np.ndarray) -> float:
     """Fraction of triples i<j<k (in true order) with D[i,k] ≥ max(D[i,j], D[j,k]).
 
-    A perfect 1D ordering (Robinson matrix) gives 1; random labels give ≈ 1/3.
+    A perfect 1D ordering (Robinson matrix; Robinson 1951, https://doi.org/10.2307/276978) gives 1; random labels give ≈ 1/3.
     """
     Do = D[np.ix_(order, order)]
     trip = list(combinations(range(len(order)), 3))
@@ -101,7 +101,7 @@ def permutation_null(
 
 
 def perm_p(observed: float, null: np.ndarray) -> float:
-    """One-sided permutation p-value with the +1 correction (Phipson & Smyth 2010). An undefined statistic
+    """One-sided permutation p-value with the +1 correction (Phipson & Smyth 2010, https://doi.org/10.2202/1544-6115.1585). An undefined statistic
     (NaN, e.g. a rank correlation on a constant RDM) has an undefined p, not 1/(n+1)."""
     if np.isnan(observed):
         return float("nan")

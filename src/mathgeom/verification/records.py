@@ -63,7 +63,7 @@ def judges(log, ratings):
     return {"by_judge": out, "rank_agreement": spearmanr(ratings[judges]).statistic.tolist()}
 
 def multiplicity(shapes, lattice, nonpositive, draws):
-    """Apply Holm's ordered step-down adjustment to the frozen eight slots (Holm 1979)."""
+    """Apply Holm's ordered step-down adjustment to the frozen eight slots (Holm 1979, https://www.jstor.org/stable/4615733)."""
     original = {"H-A1": (1 + nonpositive) / (1 + draws), "angles": 1.0}
     original.update({f: max(shapes[f]["robinson_p"], shapes[f]["loo_order_p"]) for f in ("ring_chain", "space_chain")})
     original.update({a: row["p"] for a, row in lattice["group_like"]["offsets"].items()})

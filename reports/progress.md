@@ -9,3 +9,7 @@ A [retention check](reviews/2026-11-26_scientific_audit.md#comparison-with-the-p
 ## Publication comparison, 1 December 2026
 
 The [second content comparison](reviews/2026-12-01_content_retention.md) tracks the original Mathlib table entries, the sparse-feature example, the angle and leading-component comparisons, the figure labels and the old report section links to their saved sources.
+
+## Independent fact-check, citation, UI, and statistical sensitivity audit, 6 December 2026
+
+An independent CPU-only audit ([`reviews/2026-12-06_independent_audit.md`](reviews/2026-12-06_independent_audit.md)) verified every archived activation array against `results/*/*.json`, every prompt log against the README table, all DOIs/arXiv IDs/URLs, all static figures, the interactive explorer (`site/`), and the Hugging Face dataset card and collection. Six minor implementation and curation sensitivities (including `Schwarz lemma` in `configs/mathlib_review.tsv` and five pipeline details) were quantified without altering archived `results/*/*.json`; figure labels, build-pipeline parity (`build_data_card()`, `reports/paper.pdf`), explorer UI bugs, broken links, and missing citations were fixed and verified end-to-end on CPU.

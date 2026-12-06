@@ -1,9 +1,9 @@
 """H-A2: is the field geometry tree-like, and does its tree match the pre-registered super-tree?
 
 Global context: the preregistration measures H-A2 by *cophenetic correlation*. We build an
-average-linkage (UPGMA) dendrogram of the field centroids (cosine RDM, as in H-A1) and use its
+average-linkage (UPGMA; Sokal & Michener 1958, https://www.biodiversitylibrary.org/item/23745) dendrogram of the field centroids (cosine RDM, as in H-A1) and use its
 cophenetic distances (Sokal & Rohlf 1962, https://doi.org/10.2307/1217208; scipy
-`cluster.hierarchy.cophenet`) in two ways:
+`cluster.hierarchy.cophenet`, https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.cophenet.html) in two ways:
   (1) super-tree match — Spearman ρ between the dendrogram's cophenetic distances and the
       super-tree distance (1 within a branch, 2 across), against shuffled-tree and random-init nulls;
   (2) intrinsic tree-likeness — the cophenetic correlation c of the dendrogram with the RDM itself,

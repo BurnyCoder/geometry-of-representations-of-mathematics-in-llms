@@ -58,7 +58,7 @@ def rate(model_id: str, concepts: list[str], device: str = "cuda") -> np.ndarray
 
 
 def icc2(ratings: np.ndarray) -> tuple[float, float]:
-    """ICC(2,1) and ICC(2,k) (two-way random, absolute agreement; Shrout & Fleiss 1979).
+    """ICC(2,1) and ICC(2,k) (two-way random, absolute agreement; Shrout & Fleiss 1979, https://doi.org/10.1037/0033-2909.86.2.420).
 
     ratings: n_items × k_raters.
     """

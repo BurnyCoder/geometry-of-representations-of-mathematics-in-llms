@@ -22,7 +22,7 @@ chains:
     items: [rng, ring, commutative ring, integral domain, integrally closed domain, GCD domain, unique factorization domain, principal ideal domain, Euclidean domain, field, algebraically closed field]
   space_chain:  # Ordered labels: separation implications, then spaces with additional structure.
     # Metrizable names a property. A metric space specifies a compatible metric; forgetting structure induces the topology.
-    # Munkres, Topology, §§20–21, 31: https://people.math.ethz.ch/~dkosanovic/24-FS/Munkres-Topology.pdf
+    # Munkres, Topology (2nd ed., 2000), §§20–21, 31: https://openlibrary.org/isbn/0131816292
     # A chain only if "regular" = T3 and "normal" = T4 (both include T1), as in Munkres, Topology §31. Other
     # conventions can omit T1: https://en.wikipedia.org/wiki/Separation_axiom (docs/deviations.md, 2026-10-30).
     domain: "topology and analysis"

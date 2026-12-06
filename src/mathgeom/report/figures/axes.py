@@ -56,7 +56,7 @@ def draw(d: dict, ax_res: dict, ax_twin: dict, ml: pd.DataFrame | None, mlres: d
         m = d["pa"] == lab
         ax.scatter(P[m, 0], P[m, 1], color=col, s=14, edgecolors=S.SURFACE, linewidths=0.4, label=lab, alpha=0.9)
     ax.set_xlabel("PC1 (residualized)", fontsize=7.5)
-    ax.set_ylabel(f"PC2 · |ρ| with applied = {abs(ax_res['pcs'][1]['rho_applied']):.2f} (twin {abs(ax_twin['pcs'][1]['rho_applied']):.2f})", fontsize=7.5)
+    ax.set_ylabel(f"PC2 (residualized) · |ρ| with applied = {abs(ax_res['pcs'][1]['rho_applied']):.2f} (twin {abs(ax_twin['pcs'][1]['rho_applied']):.2f})", fontsize=7.5)
     ax.set_xticks([]), ax.set_yticks([])
     ax.legend(loc="lower right")
     ax.set_title("pure ↔ applied", fontsize=9)
@@ -70,7 +70,7 @@ def draw(d: dict, ax_res: dict, ax_twin: dict, ml: pd.DataFrame | None, mlres: d
         ax.set_xlabel("Mathlib import depth of the defining module", fontsize=7.5)
         ax.set_ylabel("mean judge abstraction", fontsize=7.5)
         ax.grid(True, axis="y")
-        ax.set_title(f"Judges vs Mathlib: ρ = {mlres['rho_mean_rating_depth']:.2f}, 95% CI {S.fmt_ci(mlres['ci95'])}, n = {mlres['n_matched']}", fontsize=9)
+        ax.set_title(f"Judges vs Mathlib (reviewed): ρ = {mlres['rho_mean_rating_depth']:.2f}, 95% CI {S.fmt_ci(mlres['ci95'])}, n = {mlres['n_matched']}", fontsize=8.7)
     return fig
 
 

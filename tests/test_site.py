@@ -153,3 +153,18 @@ def test_compass_angles_match_full_activations():
             checked += 1
     if not checked:
         pytest.skip("activations not present")
+
+
+@pytest.mark.skipif(not (SITE / "data" / "index.json").exists(), reason="site data not generated")
+def test_scorecard_filters_cover_every_row_and_app_uses_pval():
+    """Every scorecard row must match at least one category tab in app.js, and no p-value may use raw fmt(..., '.3f')."""
+    idx = json.loads((SITE / "data" / "index.json").read_text(encoding="utf-8"))
+    js = (SITE / "app.js").read_text(encoding="utf-8")
+    m = re.search(r"groups\s*=\s*\{([^}]+)\}", js)
+    assert m, "scorecard filter groups not found in site/app.js"
+    pats = [re.compile(pat, re.I) for pat in re.findall(r"/([^/]+)/i", m.group(1))]
+    assert len(pats) >= 3
+    missing = [r["test"] for r in idx["scorecard"]["rows"] if not any(p.search(r["test"]) for p in pats)]
+    assert not missing, f"scorecard rows hidden by all category filters: {missing}"
+    bad_p = re.findall(r'fmt\([^)]*(?:(?:\.|_)p\b|\[3\])[^)]*["\']\.3f["\']', js)
+    assert not bad_p, f"raw .3f p-value formatter(s) found in site/app.js (use pval): {bad_p}"

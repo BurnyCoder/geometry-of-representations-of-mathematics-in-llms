@@ -25,7 +25,7 @@ def short(family: str, item: str) -> str:
     if family == "months":
         return item[:3]
     if family in ("angles", "digits_0_330"):
-        return item.replace(" degrees", "°") + ("" if "°" in item or family == "digits_0_330" else "")
+        return item.replace(" degrees", "°")
     return item.replace("-dimensional", "-dim.").replace(" space", "").replace("algebraically closed", "alg. closed")
 
 
@@ -245,7 +245,7 @@ def draw_angles(cfg, key: str, sh: dict, Lp: int):
     draw_plane(axes[3], figdata.pca(figdata.family_acts(cfg, f"{key}__random", "angles")[:, Lp]), lab, closed=False, highlight=((len(items) - 1, 0),))
     axes[3].set_title("Control: random-init twin", fontsize=9)
     S.note(axes[3], f"Twin angle thresholds {'met' if angles_met(t) else 'failed'} · closure {t['closure']:.2f} · vs numerals ρ {t['beyond_reference']['rho_fam_ref']:.2f}\n"
-                    f"circle ρ {t['circle_rho']:.2f} (p = {t['circle_rho_p']:.3f}) vs line ρ {t['line_rho']:.2f}\n"
+                    f"circle ρ {t['circle_rho']:.2f} ({S.fmt_p(t['circle_rho_p'])}) vs line ρ {t['line_rho']:.2f}\n"
                     f"Trained weekdays/months: {calendar[0]}/{calendar[1]}")
     fig.tight_layout(w_pad=1.0)
     return fig
