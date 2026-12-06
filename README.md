@@ -282,7 +282,7 @@ To check that an answer comes from what the model learned, we repeat everything 
 ## For experts
 
 - **Representation.** For each item, the residual stream at its last token, averaged over 8 templates and centred. Concepts use the field-neutral templates; the ordered families and axiom profiles use the family templates. Confirmatory tests use the layer at relative depth 0.5, fixed in the preregistration; other layers are descriptive.
-- **Field map (H-A1).** Representational similarity analysis between the cosine RDM of the field centroids and arXiv Ochiai cross-listing distance, scored by Spearman ρ. Significance comes from a Mantel permutation test and a stratified paired concept bootstrap of Δρ against the random-init twin. H-A1 is supported when Mantel p < .05 and the Δ interval excludes 0.
+- **Field map (H-A1).** Representational similarity analysis between the cosine RDM of the field centroids and arXiv Ochiai cross-listing distance, scored by Spearman ρ. Significance comes from a Mantel permutation test and a stratified paired concept bootstrap of Δρ against the random-init twin. H-A1 is supported when Mantel p < .05 and the 95% interval of Δρ lies above 0.
 - **Hierarchy (H-A2).** Cophenetic correlation with a five-branch super-tree, compared with shuffled trees and with the twin.
 - **Shapes (H-B).**
   - Chains: the Robinson score and leave-one-out order prediction (ridge), combined as an intersection-union test.
@@ -549,7 +549,7 @@ The pipeline is drawn in the [architecture figure and graph](#architecture) abov
 | `mvp` | Preregistered confirmatory run | [`Qwen/Qwen3.5-2B-Base`](https://huggingface.co/Qwen/Qwen3.5-2B-Base) | one | field-neutral / family; also extracts the two variant conditions that `mvp_variants` reads | `all`: every phase, including judges, Mathlib, axes, causal, SAE, text baselines and SMDS | `results/mvp/` | done |
 | `robustness` | Robustness checkpoints, and the H-A3 math-training contrast (Qwen2.5-Math-1.5B vs Qwen2.5-1.5B) | `Qwen/Qwen3.5-0.8B-Base`, `Qwen/Qwen2.5-1.5B`, `Qwen/Qwen2.5-Math-1.5B` | one per model | field-neutral / family | extract map hierarchy shapes chainfreq lattice structures posthoc compare lexical recheck report | `results/robustness/` | done |
 | `gemma` | Robustness, second model family | `google/gemma-4-E2B` | one | field-neutral / family | extract map hierarchy shapes chainfreq lattice structures posthoc lexical recheck report | `results/gemma/` | done |
-| `mvp_variants` | Exploratory template variants (optional) | `Qwen/Qwen3.5-2B-Base` | one | field-revealing (names the sub-field) / no domain context | extract map shapes chainfreq lattice structures posthoc lexical report | `results/mvp_variants/`, figures in `reports/figures/mvp_variants/` | done |
+| `mvp_variants` | Exploratory template variants (optional) | `Qwen/Qwen3.5-2B-Base` | one | field-revealing (names the sub-field) / no domain context | map shapes chainfreq lattice structures posthoc lexical report (activations from the `mvp` extract) | `results/mvp_variants/`, figures in `reports/figures/mvp_variants/` | done |
 | `twin_seeds` | Audit: spread of the confirmatory model's twin | `Qwen/Qwen3.5-2B-Base` | four extra twins, seeds 1–4 | field-neutral / family | extract twins | `results/twin_seeds/` | done |
 
 - **Shared settings** (in each `configs/<cfg>.yaml`): the confirmatory concept split, relative depth 0.5, 10,000 permutations, 2,000 bootstrap resamples and seed 0.
@@ -582,7 +582,7 @@ uv run pytest
 uv run python run.py all --config configs/mvp.yaml
 ```
 
-`all` runs every phase, including the judges, causal test, SAE, baselines (which need the fastText `wiki-news-300d-1M` vectors) and SMDS, which only the confirmatory config uses. For the other configs, run only the phases they use, in this order (these are the phases behind the shipped `results/`):
+`all` runs every phase, including the judges, causal test, SAE, baselines (which need the fastText `wiki-news-300d-1M` vectors) and SMDS, which only the confirmatory config uses. For the other configs, run only the phases they use, in this order (these are the phases behind the shipped `results/`, except that the shipped `mvp_variants` results reuse the variant activations saved by the `mvp` extract; `extract` skips items that are already cached):
 
 ```bash
 for p in extract map hierarchy shapes chainfreq lattice structures posthoc compare lexical recheck report; do uv run python run.py $p --config configs/robustness.yaml; done
@@ -623,12 +623,12 @@ uv run python -m http.server 8791 --directory site
 - **Name-only baselines** for every field-map, chain and axiom test: character 3-grams, a bag of words, and the model's context-free token embeddings. The field map also has fastText and Qwen3-Embedding baselines.
 - **Statistics:**
   - Mantel and other permutation tests;
-  - a stratified paired concept bootstrap with BCa intervals;
+  - a stratified paired concept bootstrap (percentile intervals, as preregistered; the audit adds BCa intervals);
   - Freedman–Lane RDM regression;
   - Holm correction;
   - intersection-union tests for conjunctions.
 - **Prompt logging.** Every prompt and the model's greedy next token go to a timestamped JSONL log. The logs are [published with the dataset](https://huggingface.co/datasets/BurnyCoder/geometry-of-mathematics-in-llms/tree/main/logs).
-- **Provenance.** Each phase records its git SHA, config hash, seed and library versions in `results/<cfg>/manifest.json`.
+- **Provenance.** Each phase records its git SHA, config hash, seed and library versions in `results/<cfg>/manifest.json`. Phases that ran before the manifest existed have no entry: the robustness `map`, `hierarchy` and `compare` runs and the Gemma `map` and `hierarchy` runs. Only local run logs, which are not published, record them.
 - **Generated documents.** Every number in the README's generated blocks, the summary, the reviews and the paper is resolved from `results/*/*.json`, and `tests/test_docs_regenerate.py` fails if any of them drifts.
 - **Independent checks.**
   - `tests/test_independent_recompute.py` recomputes headline statistics with separate code.
