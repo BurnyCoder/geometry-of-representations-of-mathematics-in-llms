@@ -63,13 +63,13 @@ def save_architecture(outdir, n_templates: int, rel_depth: float, n_models: int)
     # 1 · inputs (left column)
     _box(ax, 0.01, 0.70, 0.15, 0.25, "1 · arXiv metadata", "categories of every paper → field-to-field cross-listing distance (Ochiai)", gt)
     _box(ax, 0.01, 0.38, 0.15, 0.27, "1 · Wikipedia glossaries", "pinned revisions → concepts.csv, one field per term; flags for field-name leaks, eponyms, polysemy", me)
-    _box(ax, 0.01, 0.04, 0.15, 0.29, "1 · families.yaml", "ordered chains, days, months, angles, axiom profiles of group-like structures, each with a source", me)
+    _box(ax, 0.01, 0.04, 0.15, 0.29, "1 · families.yaml", "ordered chains, days, months, angles, axiom profiles of group-like structures, most with a source", me)
     # ground truth (top band) and controls (bottom band) both feed the tests
     _box(ax, 0.36, 0.80, 0.525, 0.15, "Ground truth and predictions",
          "arXiv field distances (field map) · prespecified orders (chains) · axiom bits (offsets) · predicted circles (angles; days and months as positive control)", gt, width=100)
-    _box(ax, 0.36, 0.04, 0.525, 0.16, "Controls and baselines (same statistic, same null)",
+    _box(ax, 0.36, 0.04, 0.525, 0.16, "Controls and baselines (matched statistic and null where applicable)",
          "random-init twin(s) · permutation and random-pair nulls · the names alone: character 3-grams, bag of words, the model's context-free token embeddings · "
-         "fastText · Qwen3-Embedding · Holm correction over the confirmatory tests", ct, width=100)
+         "fastText & Qwen3-Embedding (field map) · Holm correction over the 8 confirmatory tests", ct, width=100)
     _arrow(ax, (0.16, 0.875), (0.36, 0.875), gt)
     # 2 · prompts
     _box(ax, 0.19, 0.27, 0.14, 0.49, f"2 · {n_templates} templates per item",
@@ -92,20 +92,20 @@ def save_architecture(outdir, n_templates: int, rel_depth: float, n_models: int)
     _box(ax, 0.54, 0.27, 0.15, 0.49, "4 · Residual stream",
          f"h at the item's last token, every layer; mean over the {n_templates} templates; tests read the pre-registered layer "
          f"(relative depth {rel_depth:g})\n\ncentre → distance matrices (RDMs), principal components, difference vectors", me, width=32)
-    # 5 · tests (pre-registered hypotheses)
-    tests = (("H-A1 field map", "centroid RDM vs arXiv: Spearman ρ, Mantel p, paired bootstrap Δ vs twin"),
-             ("H-A2 hierarchy", "cophenetic fit to a super-tree of fields"),
+    # 5 · tests (pre-registered hypotheses; plus H-A3 checkpoint contrast and H-A4 abstraction axes)
+    tests = (("H-A1 / A3 field map", "centroid RDM vs arXiv: Spearman ρ, Mantel p, paired Δ vs twin & math checkpoint"),
+             ("H-A2 / A4 tree & axes", "cophenetic fit to super-tree; PCs vs judged abstraction (Mathlib-checked)"),
              ("H-B shapes", "chains: Robinson + leave-one-out order; cycles: circle vs line"),
              ("H-B2 axiom offsets", "same-axiom difference vectors: mean cosine vs random pairs"))
     for i, (t, b) in enumerate(tests):
         y = 0.655 - i * 0.128
-        _box(ax, 0.715, y, 0.17, 0.115, "5 · " + t, b, me, width=36, size=6.8)
-        _arrow(ax, (0.69, 0.52), (0.715, y + 0.057), me)
-        _arrow(ax, (0.885, y + 0.057), (0.9, 0.52), S.INK2)
-    _arrow(ax, (0.80, 0.80), (0.80, 0.77), gt)
-    _arrow(ax, (0.80, 0.20), (0.80, 0.27), ct)
+        _box(ax, 0.71, y, 0.168, 0.115, "5 · " + t, b, me, width=36, size=6.7)
+        _arrow(ax, (0.69, 0.52), (0.71, y + 0.057), me)
+        _arrow(ax, (0.878, y + 0.057), (0.898, 0.52), S.INK2)
+    _arrow(ax, (0.794, 0.80), (0.794, 0.77), gt)
+    _arrow(ax, (0.794, 0.20), (0.794, 0.27), ct)
     # 6 · outputs
-    _box(ax, 0.9, 0.27, 0.095, 0.49, "6 · Reports", "JSON results → tables, figures, README blocks, paper and interactive site, all generated from the JSON", S.INK2, width=16, size=6.9)
+    _box(ax, 0.902, 0.27, 0.092, 0.49, "6 · Reports", "JSON results → tables, figures, README blocks, paper and interactive site, all generated from the JSON", S.INK2, width=15, size=6.8)
     return S.save(fig, outdir, "architecture")
 
 
@@ -141,19 +141,19 @@ def card_tiles(r: dict, conf: str = "qwen3.5-2b") -> tuple:
     ang_fail = R._n_of(keys, lambda k: not R.angles_met(sh[k]["angles"]))
     ci = r["compare"]["qwen2.5-math-1.5b_vs_qwen2.5-1.5b"]["boot"]["delta_vs_qwen2.5-1.5b"]["ci"]
     return (
-        (yes, "Fields form a map like arXiv's", f"ρ = {conf_mp['rsa']['trained']:.2f}; twin {conf_mp['rsa']['random_init']:.2f}; spelling {lx[conf]['field_map']['rsa']['char3']:.2f}",
+        (yes, "Fields form a map like arXiv's", f"ρ = {conf_mp['rsa']['trained']:.2f}; twin {conf_mp['rsa']['random_init']:.2f}; spelling {lx[conf]['field_map']['rsa']['char3']:.2f}".replace("-", "−"),
          f"beyond twin and name-only baselines in {fact('field_beyond_lexical')}"),
         (yes, "The space chain is ordered", f"Robinson {conf_sh['space_chain']['robinson']:.2f}; twin {twin_sh['space_chain']['robinson']:.2f}",
-         f"T0 ⊃ T1 ⊃ … ⊃ Hilbert, preregistered test met in {fact('chain_ordered.space_chain')}"),
+         f"T0 → T1 → … → Hilbert, preregistered test met in {fact('chain_ordered.space_chain')}"),
         (mixed, "Ring chain: head nouns", f"Robinson {conf_sh['ring_chain']['robinson']:.2f}; twin {twin_sh['ring_chain']['robinson']:.2f}",
          f"ordered within its “… domain” items in only {fact('ring_within')}"),
         (mixed, "Axiom offsets: mostly word form", f"commutative {conf_la['commutative']['consistency']:.2f}; twin {twin_la['commutative']['consistency']:.2f}; "
          f"spelling {lx[conf]['group_like']['offsets']['char3']['commutative']['consistency']:.2f}",
          f"associativity beyond word form in {fact('axiom_beyond_lexical.associative')}"),
-        (no, "Angles do not form a circle", f"d(0°, 330°) = {conf_sh['angles']['closure']:.2f} × neighbour step (needed < 2)",
-         f"preregistered rule failed in {ang_fail}"),
+        (no, "Angles: full-space rule failed", f"d(0°, 330°) = {conf_sh['angles']['closure']:.2f} × neighbour step (needed < 2)",
+         f"preregistered rule failed in {ang_fail}; other subspaces open"),
         (no, "Hierarchy not beyond the twin", "cophenetic fit to a super-tree of fields", f"beats its twin in {fact('hierarchy_beats_twin')}"),
-        (mixed, "Math pretraining: no effect seen", f"Qwen2.5-Math − Qwen2.5 field ρ: 95% CI [{ci[0]:.3f}, {ci[1]:.3f}]",
+        (mixed, "Math pretraining: no effect seen", f"Qwen2.5-Math − Qwen2.5 field ρ: 95% CI [{ci[0]:.3f}, {ci[1]:.3f}]".replace("-", "−"),
          "two released checkpoints; the corpus effect is not isolated"),
         (no, "Calendar control fails (full space)", "days and months: line fits better than circle",
          f"days loop only in post-hoc PC planes, closing in {fact('closes_top2.days')}"),
@@ -254,8 +254,8 @@ def save_poster(r: dict, outdir, figdir, n_templates: int, rel_depth: float, tab
     # column 1: question, method, setup
     x, w = c1
     y = section(x, top, w, "1 · Question")
-    y = text(x, y, "LLMs put days of the week on a circle (Engels et al. 2024) and numbers on a helix (Kantamneni & Tegmark "
-             "2025). Do they also organize abstract mathematics geometrically? Preregistered tests:", 23, w)
+    y = text(x, y, "LLMs encode days of the week on circles in selected models and subspaces (Engels et al. 2024, arXiv:2405.14860) and numbers on a helix (Kantamneni & Tegmark "
+             "2025, arXiv:2502.00873). Do they also organize abstract mathematics geometrically? Preregistered tests:", 23, w)
     y = bullets(x, y + 0.12, ["Map: are fields closer when arXiv authors cross-list papers between them more often?",
                               "Chains: do the names in the ring and space chains follow the prespecified order?",
                               "Axioms: does adding the same axiom to different structures move them in a common direction?",
@@ -264,7 +264,7 @@ def save_poster(r: dict, outdir, figdir, n_templates: int, rel_depth: float, tab
     y = image(x, y, w, "architecture")
     y = section(x, y + 0.35, w, "3 · Setup")
     col1_bottom = bullets(x, y, [f"Base models: {', '.join(models)} ({models[0]}: preregistered confirmatory model).",
-                                 f"{mp['n']} glossary concepts in {mp['n_fields']} fields; {n_templates} templates each, concept last.",
+                                 f"{mp['n']} primary confirmatory concepts across {mp['n_fields']} fields; {n_templates} templates each, concept last.",
                                  f"Read-out: residual stream at the concept's last token, relative depth {rel_depth:g}, mean over templates.",
                                  "Controls and statistics: a random-init twin per model, permutation and random-pair nulls, "
                                  "name-only baselines, Holm correction over the confirmatory tests."], 22, w)
@@ -308,11 +308,11 @@ def save_poster(r: dict, outdir, figdir, n_templates: int, rel_depth: float, tab
     y = section(x, y + 0.3, w, "7 · Takeaways")
     y = bullets(x, y, ["Trained models place fields in a map that tracks arXiv cross-listing more closely than their untrained "
                        "twins and the name-only baselines; a dedicated text-embedding model does as well.",
-                       "The space chain is ordered; the ring chain's order is explained by its head nouns.",
+                       "The space chain is ordered; the ring chain's order is not established beyond its head nouns (and sensitive to Holm slot choice).",
                        "Axiom offsets are mostly word form: the names' spelling is about as parallel, except for associativity.",
                        "A random-init twin does not control word form, so concept-geometry studies also need name-only baselines."], 22, w)
     y = section(x, y + 0.3, w, "8 · Limitations and next steps")
-    bullets(x, y, ["Correlational: the only intervention is a noise-injection test on the chains. Small models (limited by "
+    bullets(x, y, ["Correlational: the only intervention is an inconclusive noise-injection test on the space chain. Small models (limited by "
                    "GPU memory), small families, one read-out point.",
                    "Next: do composed proof strategies form manifolds and circuits? Causal tests of the field map and axiom directions."], 22, w)
     text(0.6, ch - 0.75, f"{LEGEND}   ·   Every number on this poster is generated from results/*.json by `python run.py paper`.", 22, color=S.INK2)

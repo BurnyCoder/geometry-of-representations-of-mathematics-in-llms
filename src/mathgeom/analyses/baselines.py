@@ -7,11 +7,11 @@ stronger than what static distributional vectors or a contrastively trained text
   * fastText wiki-news-300d-1M (Mikolov et al. 2018, arXiv:1712.09405; CC BY-SA 3.0,
     https://fasttext.cc/docs/en/english-vectors.html): concept vector = mean of its word vectors
     (concepts with no in-vocabulary word are dropped and the coverage is reported).
-  * Qwen3-Embedding-0.6B (Jun 2025, Apache-2.0): last-token pooling with left padding and L2
+  * Qwen3-Embedding-0.6B (Zhang et al. 2025, https://arxiv.org/abs/2506.05176; Jun 2025, Apache-2.0): last-token pooling with left padding and L2
     normalization, as in the model card https://huggingface.co/Qwen/Qwen3-Embedding-0.6B; the bare
     concept name is embedded (documents need no instruction per the card).
-  * infini-gram counts (Liu et al. 2024, arXiv:2401.17377; API https://infini-gram.readthedocs.io/en/latest/api.html, index v4_dolma-v1_7_llama):
-    n-gram count of each concept name in Dolma v1.7, as a pretraining-scale frequency covariate.
+  * infini-gram counts (Liu et al. 2024, https://arxiv.org/abs/2401.17377; API https://infini-gram.readthedocs.io/en/latest/api.html, index v4_dolma-v1_7_llama):
+    n-gram count of each concept name in Dolma v1.7 (Soldaini et al. 2024, https://arxiv.org/abs/2402.00159), as a pretraining-scale frequency covariate.
 """
 
 from __future__ import annotations

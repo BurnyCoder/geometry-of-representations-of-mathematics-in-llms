@@ -1,11 +1,11 @@
 """Ground-truth field distances from arXiv cross-listing statistics.
 
-Global context: MSC2020 is flat above its 2-digit codes, so "tree distance" between top-level
+Global context: MSC2020 (https://msc2020.org/) is flat above its 2-digit codes, so "tree distance" between top-level
 fields would be just same/different. Instead we measure how often mathematicians themselves
 cross-list papers between fields: for fields A, B (each a set of arXiv categories), with
-S_A = set of papers listing any category of A, similarity = Ochiai/cosine
-|S_A ∩ S_B| / sqrt(|S_A| |S_B|), distance = 1 − similarity. Data: the CC0 mirror
-`librarian-bots/arxiv-metadata-snapshot` of the Kaggle arXiv metadata
+S_A = set of papers listing any category of A, similarity = Otsuka–Ochiai/cosine
+|S_A ∩ S_B| / sqrt(|S_A| |S_B|) (Ochiai 1957, https://doi.org/10.2331/suisan.22.526), distance = 1 − similarity. Data: the CC0 mirror
+`librarian-bots/arxiv-metadata-snapshot` (https://huggingface.co/datasets/librarian-bots/arxiv-metadata-snapshot) of the Kaggle arXiv metadata
 (https://www.kaggle.com/datasets/Cornell-University/arxiv), read column-wise from parquet so
 only the `categories` column is downloaded.
 """

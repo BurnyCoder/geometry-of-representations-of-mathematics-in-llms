@@ -3,11 +3,13 @@ import json
 from shutil import copyfile
 
 import numpy as np
+import yaml
 from threadpoolctl import threadpool_limits
 
 from mathgeom.config import ROOT, load_config, load_yaml
+from mathgeom.prompts.templates import FIELD_NEUTRAL
 from mathgeom.report import figdata, paper, render, site, style
-from mathgeom.report.figures import axes, families, lattice, overview
+from mathgeom.report.figures import axes, diagrams, families, lattice, overview
 
 
 def main():
@@ -27,6 +29,9 @@ def main():
             p[side] = np.array(saved["fields"][side]["layout3"][layer-1])
             stress[side] = saved["fields"][side]["stress"][layer-1][1]
         overview.build(all_results, cfg, folder, saved_field_map=(p, stress))
+        meta = yaml.safe_load((ROOT / "paper" / "template.md").read_text(encoding="utf-8").split("---")[1])
+        diagrams.build(all_results, folder, len(FIELD_NEUTRAL), cfg.primary_rel_depth,
+                       paper.render_template("{{table:comparison:all}}"), meta)
         axes.build(cfg, all_results["axes"], all_results["mathlib"], {conf: layer}, folder)
         spec = load_yaml("families.yaml")["lattices"]["group_like"]
         names, axioms = list(spec["items"]), spec["axioms"]

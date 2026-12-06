@@ -9,9 +9,9 @@ Local context: Qwen-Scope SAEs (https://huggingface.co/Qwen/SAE-Res-Qwen3.5-2B-B
 arXiv:2605.11887) are TopK SAEs stored as `layer{n}.sae.pt` dicts {W_enc (32768×2048), b_enc,
 W_dec, b_dec}; the card's example hooks the OUTPUT of decoder block n, i.e. our
 hidden_states[n+1]. Encoding: pre = x @ W_enc.T + b_enc and keep the top-k, as in the card, then a ReLU
-on the kept values as in the TopK of Gao et al.'s reference code (openai/sparse_autoencoder,
+on the kept values as in the TopK of Gao et al. 2024 (https://arxiv.org/abs/2406.04093; reference code https://github.com/openai/sparse_autoencoder,
 `TopK(postact_fn=nn.ReLU())`); the card's snippet keeps the raw values, so the two differ only where a
-kept pre-activation is negative.
+kept pre-activation is negative (in results/mvp/sae.json, mean_active == 50.0, so 0 kept values were negative).
 Caveat: we encode template-AVERAGED residuals (exploratory approximation).
 """
 

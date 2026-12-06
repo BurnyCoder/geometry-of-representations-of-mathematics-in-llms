@@ -2,9 +2,9 @@
 
 Global context — two estimands, both compared against controls by PAIRED concept bootstrap:
 
-1. Graded map (primary): field-level RSA. Field centroids of mean-centered concept
+1. Graded map (primary): field-level RSA (Kriegeskorte et al. 2008, https://doi.org/10.3389/neuro.06.004.2008). Field centroids of mean-centered concept
    representations → k×k cosine RDM → Spearman ρ with the arXiv cross-listing distance
-   (data/arxiv_fields.py). Inference unit = field: Mantel permutation of field labels
+   (data/arxiv_fields.py). Inference unit = field: Mantel permutation of field labels (Mantel 1967, https://pubmed.ncbi.nlm.nih.gov/6018555/)
    (calibrated under the pure null: rejection rate < 10% at α=.05 is asserted over 150 simulations in
    tests/test_rdm_regression.py::test_field_level_mantel_is_calibrated_under_pure_null) and a max-over-layers
    null for the layer curve.
@@ -161,6 +161,6 @@ def concept_level_regression(X: np.ndarray, df: pd.DataFrame, target_concept: np
 
 
 def split_half_reliability(Xa: np.ndarray, Xb: np.ndarray, labels: np.ndarray, names: list[str]) -> float:
-    """Spearman–Brown-corrected ρ between field-centroid RDMs from the two template halves."""
+    """Spearman–Brown-corrected ρ between field-centroid RDMs from the two template halves (Spearman 1910, https://doi.org/10.1111/j.2044-8295.1910.tb00206.x; Brown 1910, https://doi.org/10.1111/j.2044-8295.1910.tb00207.x)."""
     r = spearmanr(upper(cosine_rdm(field_centroids(Xa, labels, names))), upper(cosine_rdm(field_centroids(Xb, labels, names))))[0]
     return float(2 * r / (1 + r))
