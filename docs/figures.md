@@ -28,11 +28,11 @@ uv run python run.py paper --config configs/mvp.yaml
 - **Direct labels** are de-overlapped with [adjustText](https://github.com/Phlya/adjustText) (MIT) under a fixed iteration limit (`style.label_points`, `iter_lim=1000`).
   - Its default stops after 1 second of wall-clock time, which made label positions, and so the figures, depend on machine load.
   - A rerun of `run.py report` now reproduces the figures byte for byte.
-- **Arrows** in the lattice figures have large filled heads (2-D: `-|>` with longer, wider heads; 3-D: `style.arrow3d`, a filled triangle facing the camera with a fixed size), so direction reads at a glance.
+- **Arrows** in the axiom-profile figures have large filled heads (2-D: `-|>` with longer, wider heads; 3-D: `style.arrow3d`, a filled triangle facing the camera with a fixed size), so direction reads at a glance.
 
 ## Integrity rules for every picture (`src/mathgeom/report/figdata.py`)
 
-- **Unsupervised projections only.** PCA or metric MDS, never a plane fitted to the labels: with 13 items in more than 1,000 dimensions, a fitted plane draws a lattice or a circle even from random vectors.
+- **Unsupervised projections only.** PCA or [metric MDS](https://doi.org/10.1007/BF02289565) (Kruskal 1964), never a plane fitted to the labels: with 13 items in more than 1,000 dimensions, a fitted plane draws a diagram or a circle even from random vectors.
 - **Display-only alignment.** Panels and layers are aligned by orthogonal Procrustes (rotation and reflection, after scaling to unit RMS). Statistics are read from the results files, never recomputed from a 2-D layout.
 - **Fixed matrix order.** Distance matrices use one fixed order: super-tree branch, then field.
 - **Hatched cells in the difference-vector cosine matrix.** Cells comparing two difference vectors that share a structure are hatched, because isotropic noise alone puts them near ±½.
@@ -42,7 +42,7 @@ uv run python run.py paper --config configs/mvp.yaml
 ### 3-D views (top principal components, 3-D MDS)
 
 - **The same unsupervised projections, with one more axis.**
-  - Families, the lattice and the concept cloud use each layer's top principal components. Every axis is that layer's own PC; only its sign is aligned to the preregistered layer (and the twin's to the trained model), so the views do not mirror between layers. This is `figdata.pcs_by_layer`.
+  - Families, the axiom-profile diagram and the concept cloud use each layer's top principal components. Every axis is that layer's own PC; only its sign is aligned to the preregistered layer (and the twin's to the trained model), so the views do not mirror between layers. This is `figdata.pcs_by_layer`.
   - So the share of variance printed on each axis is exact (`figdata.pca_var`, checked against `sklearn.decomposition.PCA`).
   - Field maps use 3-D metric MDS, aligned like the 2-D maps.
 - **True proportions.** Plotly scenes use `aspectmode: "data"` and matplotlib panels use `set_box_aspect` set to the data ranges, so a small PC3 looks small.
@@ -52,7 +52,7 @@ uv run python run.py paper --config configs/mvp.yaml
   - Rank-correlation "fidelity" was tried first and dropped. The arXiv distances are skewed, so it reported the 3-D layout as *less* faithful than the 2-D one, although 3-D cuts the stress from 0.35 to 0.25.
 - **One fixed static camera** (`style.VIEW3D`: elevation 22°, azimuth −55°), never chosen per model. The README turntable shows every angle.
 - **The analogy point is exact.**
-  - The lattice's exported (n − 1)-D coordinates are coordinates in the PC basis.
+  - The axiom-profile diagram's exported (n − 1)-D coordinates are coordinates in the PC basis.
   - `figdata.view_map` gives the 5×5 map from them to the view at the preregistered layer, so b − a + c is drawn without approximation.
   - Nearness in the picture is still not nearness in the full space.
 - **No statistic comes from these views.**
@@ -68,7 +68,7 @@ Rows are grouped by figure type; the README, summary and paper present the resul
 | `hero` | Three-row overview: (1) field-map ρ in all models vs twins and two word-form baselines (× character 3-grams, + layer-0 token bag), and the arXiv / trained / twin maps; (2) the commutativity arrows at one common origin in 3-D, trained vs twin, and the offset consistency of every axiom in every model and twin with the names' character 3-grams (×); (3) days, angles, ring chain (with its within-“domain” p) and space chain (with its within-block p) | `figures/overview.py: draw_hero` | `map_fields`, `posthoc`, `shapes`, `lattice`, `lexical` + activations |
 | `architecture` | Method figure in the style of ML papers: inputs (arXiv metadata, Wikipedia glossaries, `families.yaml`) → prompts → trained model and random-init twin (layer stacks tapped at the read-out depth) → residual stream → the four pre-registered tests, with ground truth entering from above and controls and baselines from below → reports | `figures/diagrams.py: save_architecture` | template count and read-out depth from the code and config; no results |
 | `paper_card` | The paper in one 16:9 image for social posts: the question, the method in four steps, and one ✓ / ~ / ✗ tile per hypothesis with its key number and "n of 5" count | `figures/diagrams.py: save_paper_card` | `map_fields`, `shapes`, `lattice`, `lexical`, `compare` via `render.fact` |
-| `poster` | The paper as a NeurIPS main-conference poster at print size (140 × 90 cm landscape; PNG at 72 dpi, PDF with images at 150 dpi): question, `architecture`, setup, `hero`, the README's method-vs-controls table, the `paper_card` tiles, takeaways, limitations | `figures/diagrams.py: save_poster` | as `paper_card`, plus `{{table:comparison:all}}` and the paper's front matter |
+| `poster` | The paper as a [NeurIPS 2026](https://neurips.cc/Conferences/2026/PosterInstructions) main-conference poster at print size (140 × 90 cm landscape; PNG at 72 dpi, PDF with images at 150 dpi): question, `architecture`, setup, `hero`, the README's method-vs-controls table, the `paper_card` tiles, takeaways, limitations | `figures/diagrams.py: save_poster` | as `paper_card`, plus `{{table:comparison:all}}` and the paper's front matter |
 | `axioms_explainer_<model>` | How the axiom test works, in four steps: (1) the partial order on the sampled profiles; (2) one axiom's pairs as arrows in the model's top-3 PCs; (3) the same arrows at one common origin in 3-D, trained vs twin, with their offset consistency; (4) a compass per axiom of full-space angles between each same-axiom difference vector and the leave-one-out mean of the others (`figdata.axiom_angles`), trained above the dashed line and twin below | `figures/lattice.py: draw_explainer` | activations, `lattice` |
 | `axiom_arrows_qwen3.5-2b.gif` | README animation: one axiom at a time, its pairs appear as 3-D arrows in the top-3 PCs and slide to one common origin, trained (left) vs twin (right), with each panel's offset consistency; the camera turns ±15° | `lattice.py: save_axiom_gif` | activations, `lattice` |
 | `lattice3d_<model>` | Per-axiom 3-D facets: that axiom's pairs as 3-D arrows (blue; grey in the twin) with filled, camera-facing heads of fixed size (`style.arrow3d`), trained and twin | `lattice.py: draw_facets3d` | activations, `lattice` |
@@ -76,7 +76,7 @@ Rows are grouped by figure type; the README, summary and paper present the resul
 | `lattice_cosines_<model>` | Difference-vector cosine matrices and per-axiom offset consistency, with the names' character 3-grams (×; audit) | `lattice.py` | activations, `lattice`, `lexical` |
 | `group_objects` | Group-object parallelograms (with the names' character 3-grams, ×; audit) and the parent ranks of "Lie group", all models | `overview.py: draw_group_objects` | `structures`, `lexical` |
 | `partial_operation` | Negative result: partial- vs total-operation offsets, all models and twins | `overview.py: draw_partial_operation` | `lattice` (`audit2`) |
-| `forest` | Effect sizes with 95% CIs, faceted by metric | `overview.py: draw_forest` | `map_fields`, `baselines`, `compare`, `hierarchy`, `mathlib` |
+| `forest` | Effect sizes with 95% CIs, faceted by metric | `overview.py: draw_forest` | `map_fields`, `baselines`, `compare`, `hierarchy`, `mathlib`, `lexical` |
 | `field_maps_<model>` | MDS of the arXiv, trained and twin distance matrices with ground-truth neighbour edges | `figures/maps.py` | activations, `field_distance.json` |
 | `field_rdms_<model>` | The same matrices as within-matrix ranks | `maps.py` | same |
 | `depth_curves` | Field-map ρ at every layer, per model, with the max-over-layers null | `overview.py: draw_depth` | `map_fields` layer curves |
@@ -87,7 +87,7 @@ Rows are grouped by figure type; the README, summary and paper present the resul
 | `circle_depth_<model>` (`.png`, `.gif`) | Days and months at fixed depths; the GIF animates every layer, trained (top row) and twin (bottom row) | `families.py` | activations, `posthoc` |
 | `angles_<model>` | Preregistered prediction vs observed angles vs bare numbers, plus the twin as control; both halves of the decision rule | `families.py` | activations, `shapes` |
 | `chains_<model>` | Ordered chains with Robinson scores and the frequency control | `families.py` | activations, `shapes`, `chain_frequency` |
-| `abstraction_<model>` | Concept cloud on residualized PC1/PC2 by judge abstraction and pure/applied; judges vs Mathlib | `figures/axes.py` | activations, `axes`, `mathlib_depth.csv` |
+| `abstraction_<model>` | Concept cloud on residualized PC1/PC2 by judge abstraction and pure/applied; judges vs reviewed Mathlib import depth | `figures/axes.py` | activations, `axes`, `results/scientific_audit/verification.json` (`mathlib_review.tsv`) |
 
 The Markdown scorecard (`{{table:scorecard:all}}`) and its site version come from `render.scorecard_rows`. It uses the same Holm decisions as the Holm table, for the axiom rows and for the chain rows (whose p is max(Robinson p, LOO order p), the preregistered conjunction; `render.chain_p`). Counts in hand-written prose ("3 of 5 models") come from `render.fact` through `{{fact:…}}` placeholders.
 

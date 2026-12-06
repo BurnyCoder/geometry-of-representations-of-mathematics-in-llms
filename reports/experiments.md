@@ -1,6 +1,6 @@
 # Experiment log and learnings
 
-Current hypothesis decisions, revised estimates and the model-free reproduction command are in the [26 November 2026 scientific review](reviews/2026-11-26_scientific_audit.md). Entries below describe the experiments as recorded at the time.
+Current hypothesis decisions, revised estimates and the model-free reproduction command are in the [26 November 2026 scientific review](reviews/2026-11-26_scientific_audit.md) and the [6 December 2026 independent fact-check and statistical sensitivity audit](reviews/2026-12-06_independent_audit.md). Entries below describe the experiments as recorded at the time.
 
 This file records **what we tried, why, what went wrong, how we found out, and what we chose instead**. It is hand-written prose. It quotes a few numbers where they explain a decision (e.g. simulation rejection rates, a leaked statistic), each from the file named next to it; every reported result lives in auto-generated files, regenerated with `python run.py report --config configs/<cfg>.yaml`:
 - [`<cfg>_results.md`](.) tables;
@@ -383,7 +383,7 @@ The new items were appended after the existing ones. Extraction runs at batch si
 - *A PDF text-layer bug.* Cambria Math's fi/fl ligatures have no Unicode mapping, so "first" became "irst" in search and copy. The fix turns off common ligatures (`mainfontoptions=Ligatures=NoCommon`). A first diagnosis also blamed lost minus signs and ρ, but that was the Windows console code page; `pdftotext -enc UTF-8` into a file showed them intact.
 - *Measured, not remembered.*
   - Extraction times were re-read from `logs/*_extract.log`; Qwen2.5 takes about 20 minutes, not 15. (Corrected 2026-10-31: 17 and 16 minutes from first model load to last save; the 20 included the model download.)
-  - The disk estimate was re-measured: about 50 GB, mostly model weights. (2026-10-31: activations grew to 5.7 GB with the audit's twin seeds.)
+  - The disk estimate was re-measured: about 50 GB, mostly model weights. (2026-10-31: activations grew to 5.7 GiB / 6.1 GB with the audit's twin seeds.)
 
 **Result.** The list of every change is in `docs/deviations.md` (rows dated 2026-10-30, audit). No results file changed; only report code, prose, captions, citations and the card.
 
@@ -403,7 +403,7 @@ The new items were appended after the existing ones. Extraction runs at batch si
   - three word-form baselines run through every test with the same statistic and type of null (their LOO order null has 300 permutations, their field-map Δ bootstrap 1,000 resamples, and the chain tests skip the word bag);
   - the duplicate/disjoint split of each axiom's cosines;
   - the 8 names without "commutative" and a held-out abelian-group test;
-  - a nonce-modifier lattice ("wooden", "zorbic"), appended to the family items;
+  - a nonce-modifier family ("wooden", "zorbic"), appended to the family items;
   - exact within-block chain tests, a block-only simulation and BCa intervals.
 - New phase `twins`, with 4 extra random-init seeds of the confirmatory model.
 - The Holm family now has 8 tests, the LOO null 10,000 permutations, and there is a scale-relative ridge-penalty sensitivity.
@@ -434,7 +434,7 @@ The new items were appended after the existing ones. Extraction runs at batch si
 - *Reproduction with independent code.* The field ρ, axiom offsets, chain Robinson scores and angle statistics were recomputed with numpy/scipy only, from the definitions in `docs/prereg.md`, for all five models and twins (`tests/test_independent_recompute.py`). Everything matched. A first version differed in the sixth decimal because it subtracted float16 activations before casting to float64; the analysis code casts first.
 - *Reading the concept table against its sources.* Printing the primary concepts per field showed names such as "other glossaries", "whitney" and "steinberg". Looking up each term's entry on its pinned glossary page gave the list in `configs/flag_audit.yaml`: 15 names of people or places and 6 adjectives formed from names that the `eponym` flag missed (the earlier audit had found 5), 3 non-concepts, and 27 concepts whose field root sits inside a compound ("subgroup"), which `leak_own` misses because its regex requires a word start. A page-text heuristic (capitalized mid-sentence, never lowercase) found only 4 of the eponyms, because most names occur only in the term itself; the list therefore had to be checked by hand.
 - *Sensitivity, not replacement.* The primary set is frozen at the preregistration tag, so the new `recheck` phase recomputes H-A1 on stricter sets with the preregistered statistics and seeds, and reports them next to the preregistered result.
-- *A control the abelian null did not contain.* In every model exactly one null pair beat *abelian group − group* (p = 2/73): *magma → unital magma*, itself "X → modifier X". The nonce lattice already had *wooden group* and *zorbic group*, extracted with the same templates, so the matched comparison needed no new extraction.
+- *A control the abelian null did not contain.* In every model exactly one null pair beat *abelian group − group* (p = 2/73): *magma → unital magma*, itself "X → modifier X". The nonce-modifier family already had *wooden group* and *zorbic group*, extracted with the same templates, so the matched comparison needed no new extraction.
 
 **Learnings.**
 - A flag implemented as a regex is a different rule from the sentence in the preregistration that describes it. Here the regex was narrower in two ways (word starts only; first letter of each space-separated word only), and both gaps were invisible in the summary counts.

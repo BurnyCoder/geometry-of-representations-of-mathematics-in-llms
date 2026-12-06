@@ -1,16 +1,14 @@
 # Geometry of representations of mathematics in LLMs
 
-Modern LLMs are capable of proving the most difficult mathematical problems like the Riemann hypothesis. But how do they do it? 
-	
-Research in mechanistic interpretability is finding that all sorts of concepts in LLMs are internally in activations represented as various shapes, such as days in a week being represented by a circle, as seen in GoodFire’s neural geometry work. 
-	
-Here we ask: Do LLMs organize mathematical concepts geometrically? 
-	
-We find that concepts from abstract algebra form a lattice, with directions corresponding to axioms. 
-	
-We also explore field maps and ordered chains. 
-	
-Later we want to understand if different proof strategies being composed also form some manifolds and circuits as the models are solving more complex mathematical problems.
+Modern LLMs can now assist in formalizing major mathematical results — for example, a Claude-assisted Lean 4 proof of the Riemann hypothesis was released and formally verified by the Lean FRO and Mathlib Initiative in November 2026 ([Lean community announcement](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)). But how do language models organize mathematics internally?
+
+Research in mechanistic interpretability has found that LLMs represent some structured concepts as geometric shapes in activation space — for example, days of the week and months on circles ([Engels et al. 2024](https://arxiv.org/abs/2405.14860)), numbers on a helix ([Kantamneni & Tegmark 2025](https://arxiv.org/abs/2502.00873)), and curved feature manifolds studied in [Goodfire's neural geometry work](https://www.goodfire.com/research/the-world-inside-neural-networks).
+
+Here we ask: Do LLMs organize mathematical concepts geometrically?
+
+Across five open base models, we find a reproducible map of mathematical fields that tracks arXiv cross-listing and an ordered chain of topological-to-Hilbert spaces. For abstract-algebra axiom profiles (a partially ordered set of 13 group-like structures, not a lattice), difference vectors for adding a single axiom align across models, but name-only word-form baselines match most of that alignment except for associativity.
+
+Later we want to understand whether different proof strategies being composed also form manifolds and circuits as the models solve more complex mathematical problems.
 
 ### Intro
 
@@ -43,7 +41,7 @@ Our literature search found no earlier study that asked these three questions to
   - Angles do not form the predicted circle.
   - The proposed hierarchy of fields fits the trained models no better than their twins.
   - Continued math pretraining has no detectable effect on the map.
-  - Removing the top d/100 principal components (the preregistered all-but-the-top variant) reverses the map.
+  - Removing the top d/100 principal components (the preregistered [all-but-the-top](https://arxiv.org/abs/1702.01417) variant; [Mu & Viswanath 2018](https://openreview.net/forum?id=HkuGJ3kCb)) reverses the map.
   - The calendar positive control fails the preregistered full-space rule.
 - **Novelty:** our literature search found no earlier study that asks these questions together in LLM residual streams ([Intro](#intro)). A methods finding: a random-init twin does not control for word form, so studies of concept geometry also need name-only baselines.
 - **Built with:** PyTorch, Hugging Face `transformers`, NumPy/SciPy/scikit-learn, matplotlib, Plotly.js and uv ([features](#features), [technologies](#technologies)).
@@ -53,7 +51,7 @@ Our literature search found no earlier study that asked these three questions to
 - 🧭 Interactive explorer, with rotatable 3-D views (top principal components, 3-D MDS), a layer slider and a trained ↔ twin morph: <https://burnycoder.github.io/geometry-of-representations-of-mathematics-in-llms/>
 - 📝 Plain-language summary: [`reports/summary.md`](reports/summary.md)
 - 🔒 Preregistration: [`docs/prereg.md`](docs/prereg.md), frozen as git tag `prereg-v1` before any activation was extracted. Two later post-hoc analyses were written down and committed before they ran (no tag): [`reports/prereg_addendum_3d.md`](reports/prereg_addendum_3d.md) and the independent audit's [`reports/prereg_addendum_lexical.md`](reports/prereg_addendum_lexical.md)
-- 🔍 [Independent scientific audit and reproducibility instructions](reports/reviews/2026-11-26_scientific_audit.md) · [Comparison with the pre-audit publications](reports/reviews/2026-12-01_content_retention.md)
+- 🔍 [Independent fact-check, citation & statistical audit (6 Dec 2026)](reports/reviews/2026-12-06_independent_audit.md) · [Independent scientific audit (26 Nov 2026)](reports/reviews/2026-11-26_scientific_audit.md) · [Comparison with pre-audit publications](reports/reviews/2026-12-01_content_retention.md)
 - 🔍 Independent audit (word-form controls, twin seeds, test precision): [`reports/audit_lexical.md`](reports/audit_lexical.md); second independent audit (recomputation, hypothesis evaluation, concept flags, sources): [`reports/reviews/2026-11-22_independent_audit.md`](reports/reviews/2026-11-22_independent_audit.md)
 - 🤗 Data and activations: [dataset](https://huggingface.co/datasets/BurnyCoder/geometry-of-mathematics-in-llms) · [collection](https://huggingface.co/collections/BurnyCoder/geometry-of-mathematics-in-llms-6ae31ee0d9b29a69547607cc)
 
@@ -94,7 +92,7 @@ Our literature search found no earlier study that asked these three questions to
 ```mermaid
 flowchart LR
   W[Wikipedia glossaries<br/>pinned revisions] --> C[concepts.csv<br/>flags: leak / eponym / polysemy<br/>pilot vs confirmatory]
-  A[arXiv metadata<br/>3.22M papers, categories column] --> D[field_distance.json<br/>Ochiai cross-listing]
+  A[arXiv metadata<br/>3.22M scanned papers, categories column] --> D[field_distance.json<br/>Ochiai cross-listing]
   F[families.yaml<br/>chains, angles, n-gons,<br/>axiom profiles] --> X
   C --> X[extract.py<br/>8 templates per item<br/>residual stream, all layers]
   M[5 base LLMs] --> X
@@ -113,14 +111,14 @@ flowchart LR
 
 **At a glance.** Blue is a trained model; grey is its random-init twin (same architecture and tokenizer, no learning); orange × and dark-grey + are word-form baselines built from the names alone, without context (× the names' character 3-grams, i.e. spelling; + the model's own input embeddings summed over each name's tokens, i.e. learned token meanings). ★ marks the preregistered confirmatory model.
 - **Top row, the map of mathematics:**
-  - *Left:* in all five models, field centroids track how often mathematicians cross-list papers between fields (ρ with arXiv); the twins and the character 3-grams do not, and the token embeddings (+) track it only weakly.
-  - *Right:* the map itself in 3-D (metric MDS), for arXiv (ground truth), the confirmatory model and its twin. Grey edges join each field to its two nearest arXiv neighbours. They mostly stay short in the trained model and cross the twin's map.
+  - *Left:* in all five models, field centroids track how often mathematicians cross-list papers between fields (ρ with [arXiv cross-listing](data/field_distance.json)); the twins and the character 3-grams do not, and the token embeddings (+) track it only weakly.
+  - *Right:* the map itself in 3-D ([metric MDS](https://doi.org/10.1007/BF02289565)), for arXiv (ground truth), the confirmatory model and its twin. Grey edges join each field to its two nearest arXiv neighbours. They mostly stay short in the trained model and cross the twin's map.
 - **Middle row, axiom offsets:**
   - *Left:* every pair of structures that differs only in commutativity (e.g. monoid → commutative monoid, group → abelian group) is drawn as an arrow from one common origin, in the top-3 principal components. The trained model's arrows point roughly one way; the twin's point every way. The note compares X → wooden X, a real word that is irrelevant to algebra.
   - *Right:* offset consistency (how parallel the same-axiom arrows are in the full space) for all four axioms in every model and twin, against the random-pair null; diamonds remove the token-count direction. The orange × is the names' spelling alone, with no model, and it is about as parallel: most of the offset geometry is word form ([audit](reports/audit_lexical.md)).
-- **Bottom row, shapes** (the confirmatory model in its top-3 principal components; the twin's value in brackets):
+- **Bottom row, shapes** (the confirmatory model in its top-3 principal components; the twin's value in parentheses):
   - *Days of the week* show a loop in a selected post-hoc projection. Both calendar controls failed the preregistered full-space rule.
-  - *The space chain* lies along an ordered path, also within its blocks; *the ring chain* is grouped by its head nouns (rng | ring | … domain | field), and its six "… domain" items are not ordered among themselves.
+  - *The space chain* lies along an ordered path, also within both of its blocks in Qwen3.5-2B (and within its metric block in all 5 models); *the ring chain* is grouped by its head nouns (rng | ring | … domain | field), and its six "… domain" items are not ordered among themselves.
   - *Angles* failed the specified full-space prediction. We expected 330° to sit near 0°, but the distances fit the straight numerical order better. The same test missed weekdays and months. [Angle results and calendar controls](#shape-predictions-and-the-failed-calendar-controls).
 
 The results are ordered by how well they survive the independent audit's word-form controls; the field map (H-A1) was also the primary preregistered hypothesis, and every test keeps its preregistered status.
@@ -281,15 +279,15 @@ To check that an answer comes from what the model learned, we repeat everything 
 
 ## For experts
 
-- **Representation.** For each item, the residual stream at its last token, averaged over 8 templates and centred. Concepts use the field-neutral templates; the ordered families and axiom profiles use the family templates. Confirmatory tests use the layer at relative depth 0.5, fixed in the preregistration; other layers are descriptive.
-- **Field map (H-A1).** Representational similarity analysis between the cosine RDM of the field centroids and arXiv Ochiai cross-listing distance, scored by Spearman ρ. Significance comes from a Mantel permutation test and a stratified paired concept bootstrap of Δρ against the random-init twin. H-A1 is supported when Mantel p < .05 and the 95% interval of Δρ lies above 0.
-- **Hierarchy (H-A2).** Cophenetic correlation with a five-branch super-tree, compared with shuffled trees and with the twin.
+- **Representation.** For each item, the residual stream at its last token, averaged over 8 templates ([`templates.py`](src/mathgeom/prompts/templates.py)) and centred. Concepts ([`data/concepts.csv`](data/concepts.csv)) use the field-neutral templates; the ordered families and axiom profiles ([`configs/families.yaml`](configs/families.yaml)) use the family templates. Confirmatory tests use the layer at relative depth 0.5, fixed in the [preregistration](docs/prereg.md); other layers are descriptive.
+- **Field map (H-A1).** [Representational similarity analysis](https://doi.org/10.3389/neuro.06.004.2008) between the cosine RDM of the field centroids and arXiv [Otsuka–Ochiai](https://doi.org/10.2331/suisan.22.526) cross-listing distance ([`data/field_distance.json`](data/field_distance.json)), scored by Spearman ρ. Significance comes from a [Mantel permutation test](https://pubmed.ncbi.nlm.nih.gov/6018555/) and a stratified paired concept bootstrap of Δρ against the random-init twin ([`results/mvp/map_fields.json`](results/mvp/map_fields.json)). H-A1 is supported when Mantel p < .05 and the 95% interval of Δρ lies above 0.
+- **Hierarchy (H-A2).** [Cophenetic correlation](https://doi.org/10.2307/1217208) with a five-branch super-tree, compared with shuffled trees and with the twin ([`results/mvp/hierarchy.json`](results/mvp/hierarchy.json)).
 - **Shapes (H-B).**
-  - Chains: the Robinson score and leave-one-out order prediction (ridge), combined as an intersection-union test.
+  - Chains: the [Robinson order score](https://doi.org/10.2307/276978) and leave-one-out order prediction (ridge), combined as an [intersection-union test](https://doi.org/10.1080/00401706.1982.10487790) ([`results/mvp/shapes.json`](results/mvp/shapes.json)).
   - Cycles: the closure ratio, and circle-template ρ against line-template ρ.
-- **Axiom offsets (H-B2).** Offset consistency: the mean pairwise cosine of the difference vectors between structures that differ in one axiom, against random pairs of the same structures.
-- **Multiplicity and scope.** Holm correction runs over the 8 preregistered confirmatory tests. Qwen3.5-2B is the confirmatory model; the other four checkpoints are robustness comparisons on the same items.
-- **Post-hoc audit.** It reruns the same statistics and nulls on name-only baselines: character 3-grams, a bag of words, and context-free token embeddings. It adds nonce modifiers, within-block chain order and extra twin seeds. Each addendum was committed before it ran.
+- **Axiom offsets (H-B2).** Offset consistency: the mean pairwise cosine of the difference vectors between structures that differ in one axiom, against random pairs of the same structures ([`results/mvp/lattice.json`](results/mvp/lattice.json)).
+- **Multiplicity and scope.** [Holm correction](https://www.jstor.org/stable/4615733) runs over the 8 preregistered confirmatory tests. [`Qwen/Qwen3.5-2B-Base`](https://huggingface.co/Qwen/Qwen3.5-2B-Base) is the confirmatory model; the other four checkpoints are robustness comparisons on the same items.
+- **Post-hoc audits.** The [lexical audit](reports/audit_lexical.md) ([addendum](reports/prereg_addendum_lexical.md)) reruns the same statistics and nulls on name-only baselines (character 3-grams, bag of words, context-free token embeddings) and adds nonce modifiers, within-block chain order, and extra twin seeds ([`results/mvp/lexical.json`](results/mvp/lexical.json), [`results/twin_seeds/twins.json`](results/twin_seeds/twins.json)). Subsequent independent audits ([22 Nov](reports/reviews/2026-11-22_independent_audit.md), [26 Nov](reports/reviews/2026-11-26_scientific_audit.md), [6 Dec 2026](reports/reviews/2026-12-06_independent_audit.md)) verify raw-activation recomputation, strict concept flags ([`results/mvp/recheck.json`](results/mvp/recheck.json)), and statistical/citation edge cases.
 
 ## Results
 
@@ -547,10 +545,10 @@ The pipeline is drawn in the [architecture figure and graph](#architecture) abov
 | Config | Role | Models (Hugging Face id) | Random-init twin | Templates: concepts / families | Phases behind the shipped `results/` | Outputs | Status |
 |---|---|---|---|---|---|---|---|
 | `mvp` | Preregistered confirmatory run | [`Qwen/Qwen3.5-2B-Base`](https://huggingface.co/Qwen/Qwen3.5-2B-Base) | one | field-neutral / family; also extracts the two variant conditions that `mvp_variants` reads | `all`: every phase, including judges, Mathlib, axes, causal, SAE, text baselines and SMDS | `results/mvp/` | done |
-| `robustness` | Robustness checkpoints, and the H-A3 math-training contrast (Qwen2.5-Math-1.5B vs Qwen2.5-1.5B) | `Qwen/Qwen3.5-0.8B-Base`, `Qwen/Qwen2.5-1.5B`, `Qwen/Qwen2.5-Math-1.5B` | one per model | field-neutral / family | extract map hierarchy shapes chainfreq lattice structures posthoc compare lexical recheck report | `results/robustness/` | done |
-| `gemma` | Robustness, second model family | `google/gemma-4-E2B` | one | field-neutral / family | extract map hierarchy shapes chainfreq lattice structures posthoc lexical recheck report | `results/gemma/` | done |
-| `mvp_variants` | Exploratory template variants (optional) | `Qwen/Qwen3.5-2B-Base` | one | field-revealing (names the sub-field) / no domain context | map shapes chainfreq lattice structures posthoc lexical report (activations from the `mvp` extract) | `results/mvp_variants/`, figures in `reports/figures/mvp_variants/` | done |
-| `twin_seeds` | Audit: spread of the confirmatory model's twin | `Qwen/Qwen3.5-2B-Base` | four extra twins, seeds 1–4 | field-neutral / family | extract twins | `results/twin_seeds/` | done |
+| `robustness` | Robustness checkpoints, and the H-A3 math-training contrast (Qwen2.5-Math-1.5B vs Qwen2.5-1.5B) | [`Qwen/Qwen3.5-0.8B-Base`](https://huggingface.co/Qwen/Qwen3.5-0.8B-Base), [`Qwen/Qwen2.5-1.5B`](https://huggingface.co/Qwen/Qwen2.5-1.5B), [`Qwen/Qwen2.5-Math-1.5B`](https://huggingface.co/Qwen/Qwen2.5-Math-1.5B) | one per model | field-neutral / family | extract map hierarchy shapes chainfreq lattice structures posthoc compare lexical recheck report | `results/robustness/` | done |
+| `gemma` | Robustness, second model family | [`google/gemma-4-E2B`](https://huggingface.co/google/gemma-4-E2B) | one | field-neutral / family | extract map hierarchy shapes chainfreq lattice structures posthoc lexical recheck report | `results/gemma/` | done |
+| `mvp_variants` | Exploratory template variants (optional) | [`Qwen/Qwen3.5-2B-Base`](https://huggingface.co/Qwen/Qwen3.5-2B-Base) | one | field-revealing (names the sub-field) / no domain context | map shapes chainfreq lattice structures posthoc lexical report (activations from the `mvp` extract) | `results/mvp_variants/`, figures in `reports/figures/mvp_variants/` | done |
+| `twin_seeds` | Audit: spread of the confirmatory model's twin | [`Qwen/Qwen3.5-2B-Base`](https://huggingface.co/Qwen/Qwen3.5-2B-Base) | four extra twins, seeds 1–4 | field-neutral / family | extract twins | `results/twin_seeds/` | done |
 
 - **Shared settings** (in each `configs/<cfg>.yaml`): the confirmatory concept split, relative depth 0.5, 10,000 permutations, 2,000 bootstrap resamples and seed 0.
 - **Gemma-4-E2B on 8 GB:** its 2.35B-parameter per-layer-embedding table (262,144 tokens × 256 × 35 layers, from the [model config](https://huggingface.co/google/gemma-4-E2B/blob/main/config.json)) stays in CPU RAM.
@@ -558,7 +556,7 @@ The pipeline is drawn in the [architecture figure and graph](#architecture) abov
 
 ## Install and run
 
-Requirements: Python 3.12 through [uv](https://docs.astral.sh/uv/); an NVIDIA GPU with ≥ 8 GB, using CUDA 13 wheels per the [uv PyTorch guide](https://docs.astral.sh/uv/guides/integration/pytorch/); about 50 GB of disk (measured: 43 GB of model weights, of which the three judge models are 19 GB, plus 6 GB of activations); pandoc with xelatex for the PDF.
+Requirements: Python 3.12 through [uv](https://docs.astral.sh/uv/); an NVIDIA GPU with ≥ 8 GB, using CUDA 13 wheels per the [uv PyTorch guide](https://docs.astral.sh/uv/guides/integration/pytorch/); about 50 GB of disk (measured: 43 GB of model weights, of which the three judge models are 19 GB, plus 6.1 GB / 5.7 GiB of activations); pandoc with xelatex for the PDF.
 
 ```bash
 git clone https://github.com/BurnyCoder/geometry-of-representations-of-mathematics-in-llms
@@ -650,16 +648,17 @@ uv run python -m http.server 8791 --directory site
 | `src/mathgeom/stats/` | Freedman–Lane RDM regression and BCa intervals (the stratified paired concept bootstrap is in `analyses/map_fields.py`) |
 | `src/mathgeom/analyses/` | Field map, hierarchy, shapes, axiom profiles, text baselines, SMDS fits, causal test, SAE, calibration simulations, the audit's word-form baselines (`lexical.py`) |
 | `src/mathgeom/report/` | Tables (`render.py`), the visual system (`style.py`: palette checked for colour-vision deficiency), shared figure data (`figdata.py`: unsupervised projections, exact low-dimensional axiom-profile coordinates), static figures (`figures/`; `figures/diagrams.py` draws the architecture figure, the paper card and the conference poster), the explorer export (`site.py`), the audit's tables and decision rules (`audit.py`), and the paper/summary/README builder (`paper.py`; placeholders resolved from results) |
-| `configs/` | `fields.yaml` (field ↔ glossary ↔ arXiv ↔ branch), `families.yaml` (ground truth with sources), `flag_audit.yaml` (concepts the frozen flag rules missed, hand-checked; second audit), run configs |
+| `src/mathgeom/verification/` | Independent scientific-audit recalculations (`run.py`, `records.py`), publication drift & figure-caption checks (`publications.py`), and full figure/site/document rebuild (`publish.py`) |
+| `configs/` | `fields.yaml` (field ↔ glossary ↔ arXiv ↔ branch), `families.yaml` (ground truth with sources), `flag_audit.yaml` (concepts the frozen flag rules missed, hand-checked; second audit), `mathlib_review.tsv` (manual Mathlib sense review), run configs |
 | `docs/` | `prereg.md`, `deviations.md` (every post-hoc change), `data_card.md`, `figures.md` (figure catalogue, visual system, integrity rules, site data) |
-| `reports/` | Per-config results (generated), `summary.md` and `audit_lexical.md` (generated), `reviews/` (independent reviews, generated from their `*_template.md`), the two post-hoc addenda (`prereg_addendum_*.md`), `experiments.md` (learnings: what was tried and why) |
+| `reports/` | Per-config results (generated), `summary.md` and `audit_lexical.md` (generated), `reviews/` (independent reviews, generated from their `*_template.md`), the two post-hoc addenda (`prereg_addendum_*.md`), `literature-review.md`, `state-of-the-art-review.md`, `plan.md`, `progress.md`, `experiments.md` (learnings: what was tried and why), and `paper.pdf` (copied from `paper/paper.pdf`) |
 | `paper/` | `template.md`, the generated `paper.md` and `paper.pdf` |
 | `site/` | Explorable article (`index.html`, `app.js`, `style.css`) reading `site/data/*.json`, with interactive 3-D views; deployed to GitHub Pages |
 | `tests/` | Synthetic shape recovery, type-I calibration, leakage, extraction equivalence, report decision rules (pre-registered chain and Holm rules), the audit's word-form baselines and checks (kernel ridge = sklearn `Ridge`, exact block-order p, held-out-pair null, BCa), generated-docs and site consistency |
 
 ## Technologies
 
-PyTorch 2.14 (CUDA 13), Hugging Face `transformers` 5.x, `accelerate` and `huggingface_hub`, NumPy/SciPy/scikit-learn/statsmodels, pandas/pyarrow, [`smds`](https://github.com/UKPLab/supervised-multidimensional-scaling) (supervised MDS), BeautifulSoup with the MediaWiki API, wordfreq, the [infini-gram API](https://infini-gram.readthedocs.io/en/latest/api.html), matplotlib with adjustText (label placement), Plotly.js 2.35 (explorable article), pandoc and xelatex (paper), uv, GitHub Actions/Pages. Exact versions are pinned in `uv.lock`.
+PyTorch 2.14 (CUDA 13), Hugging Face `transformers` 5.x, `accelerate` and `huggingface_hub`, NumPy/SciPy/scikit-learn/statsmodels, pandas/pyarrow, [`smds`](https://github.com/UKPLab/supervised-multidimensional-scaling) (supervised MDS), BeautifulSoup with the MediaWiki API, [wordfreq](https://doi.org/10.5281/zenodo.7199437) (Speer 2022), the [infini-gram API](https://infini-gram.readthedocs.io/en/latest/api.html), matplotlib with adjustText (label placement), Plotly.js 2.35 (explorable article), pandoc and xelatex (paper), uv, GitHub Actions/Pages. Exact versions are pinned in `uv.lock`.
 
 ## To-do
 
@@ -672,7 +671,7 @@ Next steps. Most come from the limitations in the paper (§6) and from [`docs/de
 - [ ] **Twin seeds.** Add random-init seeds for the four robustness checkpoints; only the confirmatory model has five.
 - [ ] **Scale.** Run larger models (Qwen3.5-4B and up) on a GPU that holds both a model and its twin.
 - [ ] **Remaining planned items.** The OctoThinker pair, and persistent homology on families with ≥ 30 points.
-- [ ] **Paper.** Add the architecture figure to the paper.
+- [x] **Paper.** Add the architecture figure to the paper (added in `paper/template.md` §3).
 
 ## Related work this builds on
 
@@ -686,8 +685,11 @@ Next steps. Most come from the limitations in the paper (§6) and from [`docs/de
 - Gurnee & Tegmark 2023, *Language Models Represent Space and Time*, [arXiv:2310.02207](https://arxiv.org/abs/2310.02207); Modell et al. 2025, *The Origins of Representation Manifolds in Large Language Models*, [arXiv:2505.18235](https://arxiv.org/abs/2505.18235).
 - Kvinge et al. 2025, *Probing the Limits of Mathematical World Models in LLMs* (ICML 2025 workshop poster, [icml.cc/virtual/2025/49128](https://icml.cc/virtual/2025/49128); [OpenReview](https://openreview.net/forum?id=aMaSHy8IgK)).
 - Berlioz (2021), *ArGoT: A Glossary of Terms extracted from the arXiv*. Section 4 compares mathematical terms using static embeddings and examines dependencies between their definitions. [Paper](https://arxiv.org/abs/2109.02801)
-- Mu & Viswanath 2018, *All-but-the-Top* (ICLR 2018; arXiv v1 also lists Suma Bhat), [arXiv:1702.01417](https://arxiv.org/abs/1702.01417).
-- Statistics used throughout: the Mantel test (Mantel 1967, [PMID 6018555](https://pubmed.ncbi.nlm.nih.gov/6018555/)), representational similarity analysis (Kriegeskorte et al. 2008, [doi:10.3389/neuro.06.004.2008](https://doi.org/10.3389/neuro.06.004.2008)), the Robinson order score (Robinson 1951, [doi:10.2307/276978](https://doi.org/10.2307/276978)), the Otsuka–Ochiai coefficient (Ochiai 1957, who credits it to Otsuka, [doi:10.2331/suisan.22.526](https://doi.org/10.2331/suisan.22.526)), partial Mantel tests (Smouse, Long & Sokal 1986, [doi:10.2307/2413122](https://doi.org/10.2307/2413122)), Holm correction (Holm 1979, [JSTOR 4615733](https://www.jstor.org/stable/4615733)) and BCa intervals (Efron 1987, [doi:10.1080/01621459.1987.10478410](https://doi.org/10.1080/01621459.1987.10478410)).
+- Mu & Viswanath 2018, *All-but-the-Top* (ICLR 2018; arXiv v1–v2 also list Suma Bhat), [arXiv:1702.01417](https://arxiv.org/abs/1702.01417), [OpenReview](https://openreview.net/forum?id=HkuGJ3kCb); Timkey & van Schijndel 2021, *All Bark and No Bite: Rogue Dimensions in Transformer Language Models Obscure Representational Quality*, [arXiv:2109.04404](https://arxiv.org/abs/2109.04404).
+- Statistics and geometry methods used throughout: the Mantel test (Mantel 1967, [PMID 6018555](https://pubmed.ncbi.nlm.nih.gov/6018555/)), representational similarity analysis (Kriegeskorte et al. 2008, [doi:10.3389/neuro.06.004.2008](https://doi.org/10.3389/neuro.06.004.2008)), the Robinson order score (Robinson 1951, [doi:10.2307/276978](https://doi.org/10.2307/276978)), the Otsuka–Ochiai coefficient (Ochiai 1957, who credits it to Otsuka, [doi:10.2331/suisan.22.526](https://doi.org/10.2331/suisan.22.526)), metric multidimensional scaling (Kruskal 1964, [doi:10.1007/BF02289565](https://doi.org/10.1007/BF02289565)), partial Mantel tests (Smouse, Long & Sokal 1986, [doi:10.2307/2413122](https://doi.org/10.2307/2413122)), Freedman–Lane residual permutation (Freedman & Lane 1983, [doi:10.1080/07350015.1983.10509354](https://doi.org/10.1080/07350015.1983.10509354)), Holm correction (Holm 1979, [JSTOR 4615733](https://www.jstor.org/stable/4615733)), BCa bootstrap intervals (Efron 1987, [doi:10.1080/01621459.1987.10478410](https://doi.org/10.1080/01621459.1987.10478410)), permutation p-values (Phipson & Smyth 2010, [doi:10.2202/1544-6115.1585](https://doi.org/10.2202/1544-6115.1585)), paired bootstrap hypothesis testing (Hall & Wilson 1991, [doi:10.2307/2532163](https://doi.org/10.2307/2532163)), UPGMA and cophenetic correlation (Sokal & Michener 1958, [BHL 23745](https://www.biodiversitylibrary.org/item/23745); Sokal & Rohlf 1962, [doi:10.2307/1217208](https://doi.org/10.2307/1217208)), relative Gromov δ (Khrulkov et al. 2019, [arXiv:1904.02239](https://arxiv.org/abs/1904.02239)), intraclass correlation ICC(2,k) (Shrout & Fleiss 1979, [doi:10.1037/0033-2909.86.2.420](https://doi.org/10.1037/0033-2909.86.2.420)), and Spearman–Brown split-half reliability (Spearman 1910, [doi:10.1111/j.2044-8295.1910.tb00206.x](https://doi.org/10.1111/j.2044-8295.1910.tb00206.x); Brown 1910, [doi:10.1111/j.2044-8295.1910.tb00207.x](https://doi.org/10.1111/j.2044-8295.1910.tb00207.x)).
+- Analogies, lexical composition, and causal probing: Mikolov, Yih & Zweig 2013 ([ACL N13-1090](https://aclanthology.org/N13-1090/)); Linzen 2016 ([ACL W16-2503](https://aclanthology.org/W16-2503/)); Mitchell & Lapata 2010 ([doi:10.1111/j.1551-6709.2010.01106.x](https://doi.org/10.1111/j.1551-6709.2010.01106.x)); Makelov, Lange & Nanda 2023 ([arXiv:2311.17030](https://arxiv.org/abs/2311.17030)); Gao et al. 2024 ([arXiv:2406.04093](https://arxiv.org/abs/2406.04093)).
+- Mathematical ground-truth references: Munkres 2000, *Topology* 2nd ed. §31 ([Open Library](https://openlibrary.org/isbn/0131816292)); Crans 2004, *Lie 2-Algebras* §3.1.1 ([arXiv:math/0409602](https://arxiv.org/abs/math/0409602)); Gotti, *Intro to Lattices* ([MIT notes](https://math.mit.edu/~fgotti/docs/Courses/C.%20Combinatorial%20Analysis/37.%20Intro%20to%20Lattices/Intro%20to%20Lattices.pdf)); [MSC2020](https://msc2020.org/).
+- Lexical frequency: Speer 2022, `rspeer/wordfreq` v3.0 ([doi:10.5281/zenodo.7199437](https://doi.org/10.5281/zenodo.7199437)).
 - Guillot & Rousset 2013, *Dismantling the Mantel tests*, [doi:10.1111/2041-210X.12018](https://doi.org/10.1111/2041-210X.12018).
 - Anderson & Legendre 1999, *An empirical comparison of permutation methods for tests of partial regression coefficients in a linear model*, [doi:10.1080/00949659908811936](https://doi.org/10.1080/00949659908811936).
 - Berger 1982, *Multiparameter Hypothesis Testing and Acceptance Sampling* (the intersection-union test used for the chain conjunction), [doi:10.1080/00401706.1982.10487790](https://doi.org/10.1080/00401706.1982.10487790).

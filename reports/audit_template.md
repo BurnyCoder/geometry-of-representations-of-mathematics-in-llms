@@ -1,6 +1,6 @@
 # Independent audit: word-form controls, twin seeds and test precision
 
-Historical word-form analysis. The [26 November 2026 review](reviews/2026-11-26_scientific_audit.md) revises the inferential interpretation and reports both Holm calculations and the failed calendar controls. Its new sensitivity tests postdate this document.
+Historical word-form analysis. The [26 November 2026 review](reviews/2026-11-26_scientific_audit.md) revises the inferential interpretation and reports both Holm calculations and the failed calendar controls; the [6 December 2026 independent audit](reviews/2026-12-06_independent_audit.md) adds implementation sensitivity checks. Their new sensitivity tests postdate this document.
 
 *Generated from `reports/audit_template.md` by `python run.py paper`; every number comes from `results/*/*.json`. Everything here is **post-hoc**: the audit ran after all preregistered results were known. Its tests were defined in [`prereg_addendum_lexical.md`](prereg_addendum_lexical.md), committed before the `lexical` and `twins` phases ran (one amendment, made from a unit test before any real-data run, is recorded there). The log of changes is in [`docs/deviations.md`](../docs/deviations.md).*
 
@@ -10,7 +10,7 @@ The preregistration uses a random-init twin (same architecture and tokenizer, ra
 
 ## Method
 
-Every test is rerun, with the same statistic, centring, type of null and seed as for the trained model, on three **word-form baselines** built from the names alone, without context. Two nulls are smaller for the baselines: their leave-one-out order null has 300 permutations (trained models and their seed-0 twins: 10,000; the four extra-seed twins of D12: 2,000), and their field-map Δ bootstrap 1,000 resamples (2,000). The chain, within-block and nonce tests use only the character 3-grams and the layer-0 token bag, because one-word items give the word bag a constant RDM.
+Every test is rerun, with the same statistic, centring, type of null and seed as for the trained model, on three **word-form baselines** built from the names alone, without context ([`results/mvp/lexical.json`](../results/mvp/lexical.json)). Two nulls are smaller for the baselines: their leave-one-out order null has 300 permutations (trained models and their seed-0 twins: 10,000; the four extra-seed twins of D12 in [`results/twin_seeds/twins.json`](../results/twin_seeds/twins.json): 2,000 LOO permutations and 1,000 paired bootstrap draws), and their field-map Δ bootstrap 1,000 resamples (2,000). The chain, within-block and nonce tests use only the character 3-grams and the layer-0 token bag, because one-word items give the word bag a constant RDM.
 
 | Baseline | What it encodes |
 |---|---|
@@ -22,7 +22,7 @@ The audit also adds:
 - tests that locate where the axiom offsets come from (lexically duplicated pairs, the names without "commutative", a held-out pair, nonce modifiers);
 - exact within-block order tests for the chains, and a simulation of how diagnostic the chain test is;
 - 4 extra random-init seeds for the confirmatory model's twin;
-- 10,000 leave-one-out permutations, a scale-relative ridge penalty, BCa bootstrap intervals, and an 8-test Holm family.
+- 10,000 leave-one-out permutations, a scale-relative ridge penalty, [BCa bootstrap intervals](https://doi.org/10.1080/01621459.1987.10478410) (Efron 1987), and an 8-test [Holm family](https://www.jstor.org/stable/4615733) (Holm 1979).
 
 ## Verdicts
 
@@ -41,7 +41,7 @@ The audit also adds:
 
 {{table:lexical_field:all}}
 
-Spelling alone gives no significant field map (character 3-grams: Mantel p = {{num:mvp.lexical.qwen3.5-2b.field_map.mantel_p.char3:.2f}}; the same in every model, since it needs no model). The layer-0 token bag, which carries the model's learned token meanings without context, gives a weak map: ρ = {{fact:lexical_field_range.layer0_bag}}, Mantel p = {{fact:lexical_field_p_range.layer0_bag}} (unadjusted), significant in {{fact:lexical_field_significant.layer0_bag}}.
+Spelling alone gives no significant field map (character 3-grams: [Mantel](https://pubmed.ncbi.nlm.nih.gov/6018555/) p = {{num:mvp.lexical.qwen3.5-2b.field_map.mantel_p.char3:.2f}}; the same in every model, since it needs no model). The layer-0 token bag, which carries the model's learned token meanings without context, gives a weak map: ρ = {{fact:lexical_field_range.layer0_bag}}, Mantel p = {{fact:lexical_field_p_range.layer0_bag}} (unadjusted), significant in {{fact:lexical_field_significant.layer0_bag}}.
 
 ## D11: bootstrap bias and BCa intervals
 
@@ -79,7 +79,7 @@ Exact order tests within blocks of constant head noun or topic, over all n! orde
 
 {{table:blocks:all}}
 
-How often do clusters of the ring chain's head nouns, with no order at all, pass the preregistered chain test (Robinson p < .05 and leave-one-out p < .05)?
+How often do clusters of the ring chain's head nouns, with no order at all, pass the preregistered chain test ([Robinson](https://doi.org/10.2307/276978) p < .05 and leave-one-out p < .05)?
 
 {{table:block_simulation:mvp}}
 
