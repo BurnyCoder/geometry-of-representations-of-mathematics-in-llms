@@ -93,7 +93,7 @@ def save_architecture(outdir, n_templates: int, rel_depth: float, n_models: int)
          f"h at the item's last token, every layer; mean over the {n_templates} templates; tests read the pre-registered layer "
          f"(relative depth {rel_depth:g})\n\ncentre → distance matrices (RDMs), principal components, difference vectors", me, width=32)
     # 5 · tests (pre-registered hypotheses; plus H-A3 checkpoint contrast and H-A4 abstraction axes)
-    tests = (("H-A1 / A3 field map", "centroid RDM vs arXiv: Spearman ρ, Mantel p, paired Δ vs twin & math checkpoint"),
+    tests = (("H-A1 / A3 field map", "centroid RDM vs arXiv: Spearman ρ, Mantel p, Δ vs twin & math model"),
              ("H-A2 / A4 tree & axes", "cophenetic fit to super-tree; PCs vs judged abstraction (Mathlib-checked)"),
              ("H-B shapes", "chains: Robinson + leave-one-out order; cycles: circle vs line"),
              ("H-B2 axiom offsets", "same-axiom difference vectors: mean cosine vs random pairs"))
@@ -101,7 +101,7 @@ def save_architecture(outdir, n_templates: int, rel_depth: float, n_models: int)
         y = 0.655 - i * 0.128
         _box(ax, 0.71, y, 0.168, 0.115, "5 · " + t, b, me, width=36, size=6.7)
         _arrow(ax, (0.69, 0.52), (0.71, y + 0.057), me)
-        _arrow(ax, (0.878, y + 0.057), (0.898, 0.52), S.INK2)
+        _arrow(ax, (0.882, y + 0.057), (0.898, 0.52), S.INK2)
     _arrow(ax, (0.794, 0.80), (0.794, 0.77), gt)
     _arrow(ax, (0.794, 0.20), (0.794, 0.27), ct)
     # 6 · outputs

@@ -2,19 +2,19 @@
 
 *This file is generated from `reports/summary_template.md` by `python run.py paper`. Every statistic and every count of models comes from `results/*/*.json`; repository creation dates come from the Hugging Face API (a repository can be created before its public release), and sizes from the model cards, the checkpoints' safetensors headers (text-only sizes exclude the vision tower and Qwen3.5's multi-token-prediction head) and the extraction logs. For what we tried, why, and what went wrong, see [`experiments.md`](experiments.md).*
 
-[Independent review and model-free reproduction instructions](reviews/2026-11-26_scientific_audit.md)
+[Independent fact-check & statistical audit (6 Dec 2026)](reviews/2026-12-06_independent_audit.md) · [Independent review and model-free reproduction instructions (26 Nov 2026)](reviews/2026-11-26_scientific_audit.md)
 
 ## In plain words
 
-LLMs store words as long lists of numbers (vectors), and related ideas end up near each other. Earlier work found that the days of the week sit on a *circle* inside an LLM. We asked whether mathematics has a shape too. After the main results, an independent check (an "audit") asked a question we had missed: could each pattern come just from how the names are spelled? We list the results in the order of how well they survive that check; our main prediction written down in advance was the map of fields (question 1).
+LLMs store words as long lists of numbers (vectors), and related ideas end up near each other. Earlier work ([Engels et al. 2024](https://arxiv.org/abs/2405.14860)) found that the days of the week sit on a *circle* inside an LLM. We asked whether mathematics has a shape too. After the main results, an independent check (an "audit") asked a question we had missed: could each pattern come just from how the names are spelled? We list the results in the order of how well they survive that check; our main prediction written down in advance was the map of fields (question 1).
 
-1. **Do math fields form a map?** Yes, moderately (ρ ≈ 0.4). Fields that mathematicians often combine on arXiv tend to sit closer together in the model. For example, probability's nearest field is numerical analysis in all 5 models, and numerical analysis is also among its three nearest on arXiv (graph theory, functional analysis and numerical analysis). The match is far from perfect: on arXiv, algebraic geometry's nearest fields are commutative algebra and number theory, but its nearest field is set theory & logic in all 5 models. A copy of the same network with random, untrained weights shows no such map, and neither do the letters of the concept names; the model's own input vectors of the names' tokens, without context, show only a weak one, so the map is mostly built by the trained model reading the names in context. Training on over a trillion extra tokens of math ([Qwen2.5-Math report](https://arxiv.org/abs/2409.12122)) did **not** make the map sharper. Whether the map is special to mathematics is still open: our comparison topics (biology, chemistry, geology, astronomy) cluster even more cleanly, but they are whole sciences, which are easier to tell apart than parts of one science.
+1. **Do math fields form a map?** Yes, moderately (ρ ≈ 0.4). Fields that mathematicians often combine on arXiv tend to sit closer together in the model. For example, probability's nearest field is numerical analysis in all 5 models, and numerical analysis is also among its three nearest on arXiv (graph theory, functional analysis and numerical analysis). The match is far from perfect: on arXiv, algebraic geometry's nearest fields are commutative algebra and number theory, but its nearest field is set theory & logic in all 5 models. A copy of the same network with random, untrained weights shows no such map, and neither do the letters of the concept names; the model's own input vectors of the names' tokens, without context, show only a weak one, so the map is mostly built by the trained model reading the names in context. Comparing the released math-specialized checkpoint (`Qwen2.5-Math-1.5B`, continued-pretrained on over a trillion math tokens; [Qwen2.5-Math report](https://arxiv.org/abs/2409.12122)) with its base checkpoint (`Qwen2.5-1.5B`) showed **no** detectable sharpening of the map ([`compare.json`](../results/robustness/compare.json)). Whether the map is special to mathematics is still open: our comparison topics (biology, chemistry, geology, astronomy) cluster even more cleanly, but they are whole sciences, which are easier to tell apart than parts of one science.
 2. **Do ordered families have shapes?** Partly.
    - The sequence from T0 space to Hilbert space is laid out in order. It combines separation properties with added structure, including the choice of a compatible metric. The full pre-registered test holds in all 5 models, and the order also holds inside its parts (for example metric space → normed space → Banach space → Hilbert space, in all 5 models).
    - "rng ⊃ ring ⊃ … ⊃ field ⊃ algebraically closed field" passes the same test in 3 of 5 models (all but Qwen3.5-0.8B and Gemma-4-E2B), but the check shows a shortcut: its names end in "rng", "ring", "domain" or "field", in that order, and simply grouping items by that last word already passes the test often. Among the six names ending in "domain", the order holds in 1 of 5 models (Qwen2.5-Math-1.5B). So we do not count it as shown. The confirmatory ring-chain Holm value is 0.0420 in the published calculation and 0.0525 when H-A1 keeps its slot without bootstrap rejection credit.
    - Days go round in order in the two most important directions in all 5 models, months in 3 of 5 models (all but Qwen3.5-0.8B and Gemma-4-E2B). A stricter test, which also needs the loop to close, finds a closed days loop in 3 of 5 models (all but Qwen3.5-0.8B and Gemma-4-E2B) and a closed months loop (in other directions) in 3 of 5 models (all but Qwen3.5-0.8B and Qwen2.5-1.5B). Our pre-registered test for circles, which uses all directions at once, failed.
    - **Angle prediction and calendar controls.** The preregistered full-space angle rule failed in every trained checkpoint. Weekdays and months also failed their full-space positive control in every trained checkpoint. A circle would put 330° next to 0°. Instead the distances fit their straight numerical order better. The untrained twins pass the two thresholds on angle phrases even though their bare numerals fit the circle template better than the line. A circular angle component in another subspace remains unresolved.
-3. **Are axioms directions?** Names alone produce several of these effects. Each class label specifies which of the four rules it requires, so we compared pairs of structures that differ in exactly one rule and drew the change as an arrow. Same-rule arrows are more parallel than random ones, and the untrained copy shows no such pattern. But the names carry the rules: "commutative monoid" is "monoid" with one extra word. Counting the letter triples of the names, with no model at all, gives arrows that are just as parallel, and adding an unrelated word ("wooden monoid") or a made-up one ("zorbic monoid") gives about as parallel arrows as adding "commutative". Two hints of more than spelling remain: "adding associativity" beats every spelling-only version in all 5 models, and the "commutative" arrow also points from "group" to "abelian group", which share no word with it, in all 5 models. These are suggestive, not conclusive.
+3. **Are axioms directions?** Names alone produce several of these effects. Each class label specifies which of the four rules it requires, so we compared pairs of structures that differ in exactly one rule and drew the change as an arrow. Same-rule arrows are more parallel than random ones, and the untrained copy shows no such pattern. But the names carry the rules: "commutative monoid" is "monoid" with one extra word. Counting the letter triples of the names, with no model at all, gives arrows that are just as parallel, and adding an unrelated word ("wooden monoid") or a made-up one ("zorbic monoid") gives about as parallel arrows as adding "commutative". Two hints of more than spelling remain: "adding associativity" beats every spelling-only version in all 5 models, and the "commutative" arrow also points from "group" to "abelian group", which share no word with it, in all 5 models — though a nonce modifier on the same head ("zorbic group" − "group") reaches 0.40 to 0.51, leaving only a small excess (0.04 to 0.24; [22 Nov audit](reviews/2026-11-22_independent_audit.md)). These are suggestive, not conclusive.
 
 ## Key terms
 
@@ -26,11 +26,11 @@ LLMs store words as long lists of numbers (vectors), and related ideas end up ne
 | Nonce modifier | A made-up word ("zorbic") used like a real one ("zorbic monoid"), to see how parallel "adding a word" is by itself. |
 | Difference vector (arrow) | The representation of one structure minus that of another, e.g. "abelian group" − "group". |
 | Offset consistency | The mean cosine between difference vectors of pairs that differ by one axiom. 0 means the mean pairwise cosine is zero; 1 means parallel. |
-| RDM | Representational dissimilarity matrix: all pairwise distances between items. |
+| RDM | Representational dissimilarity matrix: all pairwise distances between items ([Kriegeskorte et al. 2008](https://doi.org/10.3389/neuro.06.004.2008)). |
 | RSA, field ρ | Spearman correlation between the model's field-centroid RDM and the arXiv-derived field distance. |
-| Ochiai cross-listing distance | 1 − (papers in both fields) / √(papers in A × papers in B), over 3.2M arXiv papers. |
+| Ochiai cross-listing distance | 1 − (papers in both fields) / √(papers in A × papers in B) ([Ochiai 1957](https://doi.org/10.2331/suisan.22.526)), over 3,224,635 scanned arXiv papers ([`data/field_distance.json`](../data/field_distance.json)). |
 | LOO field accuracy | How often a concept is closest to its own field's centroid, computed without that concept. |
-| Robinson score | The fraction of item triples whose distances agree with a 1-D ordering. Chance is 1/3. |
+| Robinson score | The fraction of item triples whose distances agree with a 1-D ordering ([Robinson 1951](https://doi.org/10.2307/276978)). Chance is 1/3. |
 | PC-plane cycle score | The fraction of items whose neighbour around the 2-D principal-component plane is the true next item. 1 means the items go round in order; an open arc (a horseshoe) can also score 1. |
 | Closed-cycle test | The cycle score counted only when the loop also closes in the plane (the last item is less than two average neighbour steps from the first), checked in every plane of the top-5 principal components. Post-hoc, but written down before it ran. |
 | Post-hoc | An analysis added after seeing data. It is labelled as such and is not confirmatory. |
@@ -45,7 +45,7 @@ All models are base (pretrained) checkpoints, measured at relative depth 0.5. Fi
 | [Qwen3.5-2B-Base](https://huggingface.co/Qwen/Qwen3.5-2B-Base) | Feb 2026 | 1.88B text-only (2.21B with vision) | confirmatory | 0.53 / 0.01 | 0.387 | -0.118 | 0.105 | 0.472 |
 | [Qwen3.5-0.8B-Base](https://huggingface.co/Qwen/Qwen3.5-0.8B-Base) | Feb 2026 | 0.75B text-only (0.85B with vision) | scale | 0.57 / 0.02 | 0.369 | -0.182 | 0.105 | 0.430 |
 | [Qwen2.5-1.5B](https://huggingface.co/Qwen/Qwen2.5-1.5B) | Sep 2024 | 1.54B | math ablation, base | 0.41 / 0.16 | 0.406 | -0.093 | 0.105 | 0.565 |
-| [Qwen2.5-Math-1.5B](https://huggingface.co/Qwen/Qwen2.5-Math-1.5B) | Sep 2024 | 1.54B | math ablation, +1T math tokens ([report](https://arxiv.org/abs/2409.12122)) | 0.45 / 0.15 | 0.390 | -0.087 | 0.105 | 0.588 |
+| [Qwen2.5-Math-1.5B](https://huggingface.co/Qwen/Qwen2.5-Math-1.5B) | Sep 2024 | 1.54B | math ablation, >1T math tokens ([report](https://arxiv.org/abs/2409.12122)) | 0.45 / 0.15 | 0.390 | -0.087 | 0.105 | 0.588 |
 | [Gemma-4-E2B](https://huggingface.co/google/gemma-4-E2B) | Mar 2026 | 2.3B effective; 5.1B with embeddings | second model family | 0.74 / 0.02 | 0.436 | -0.021 | 0.105 | 0.417 |
 
 ## Hypotheses: what was tested, supported, falsified
@@ -118,7 +118,7 @@ The figures show what the model's internal vectors look like, squashed down to t
 
 ![Lie groups](figures/group_objects.png)
 
-**Lie groups and their parents.** A Lie group is both a group and a smooth manifold, and the model places it near both. But the "parallelograms" (Lie group − topological group ≈ smooth manifold − topological space) are even more parallel for the names' letter triples (orange crosses), because both sides share a word such as "topological". The untrained twin places "Lie group" near "group" because the two names share a word.
+**Lie groups and their parents.** A Lie group is both a group and a smooth manifold, and the model places it near both. But the "parallelograms" (Lie group − topological group ≈ smooth manifold − topological space) are even more parallel for the names' letter triples (orange crosses), because both sides share a word such as "topological". The untrained twins place "Lie group" near "group" because the two names share a word (and in Gemma-4-E2B, the untrained twin also ranks "smooth manifold" closer than the trained model does: rank 6 vs 10).
 
 ![partial operations](figures/partial_operation.png)
 
@@ -146,7 +146,7 @@ The figures show what the model's internal vectors look like, squashed down to t
 
 ![chains in 3-D](figures/chains3d_qwen3.5-2b.png)
 
-**Chains of definitions in 3-D.** Each chain goes from general to special, such as "ring ⊃ commutative ring ⊃ … ⊃ field". In the trained model the ring and space chains run as paths; in the twin they bunch up.
+**Chains of definitions in 3-D.** Each chain runs from general to special (for example, rng → ring → commutative ring → … → field, or T0 → T1 → … → Hilbert space). In the trained model the ring and space chains run as paths; in the twin they bunch up.
 
 ![days, months, angles](figures/cyclic_qwen3.5-2b.png)
 
@@ -154,7 +154,7 @@ The figures show what the model's internal vectors look like, squashed down to t
 
 ![circle forming](figures/circle_depth_qwen3.5-2b.gif)
 
-**The circle through the layers.** Days and months, layer by layer, in the model (top row) and in its untrained twin (bottom row). The circle is there almost from the start; the twin never forms one.
+**The circle through the layers.** Days and months, layer by layer, in the model (top row) and in its untrained twin (bottom row). Angular order in PC1–2 appears in most intermediate layers and breaks near the output (in this plane months form an open arc, and the full-space circle rule failed); the twin stays tangled.
 
 ![angles](figures/angles_qwen3.5-2b.png)
 
@@ -166,4 +166,4 @@ The figures show what the model's internal vectors look like, squashed down to t
 
 ![abstraction](figures/abstraction_qwen3.5-2b.png)
 
-**Concrete to abstract.** The model's biggest axis runs roughly from concrete ideas to abstract ones, as the judges rate them, though the rank correlation measures association with the judges’ ratings (ρ = 0.49; the labelled examples are the judges' extremes, such as "bar chart" and "generalized cohomology theory", not necessarily the ends of the axis). On the right, the judges' abstraction ratings agree with how deep each idea sits in a formal mathematics library (Mathlib).
+**Concrete to abstract.** The model's biggest axis runs roughly from concrete ideas to abstract ones, as the judges rate them, though the rank correlation measures association with the judges’ ratings (ρ = 0.49; the labelled examples are the judges' extremes, such as "bar chart" and "generalized cohomology theory", not necessarily the ends of the axis). On the right, the judges' abstraction ratings show a positive sample correlation with how deep each idea sits in a formal mathematics library ([Mathlib4](https://github.com/leanprover-community/mathlib4)), though only 32 of 655 concepts matched after sense review (ρ = 0.51; retaining module-level `Schwarz lemma` gives ρ = 0.47 on 33 concepts, [6 Dec audit](reviews/2026-12-06_independent_audit.md)).
