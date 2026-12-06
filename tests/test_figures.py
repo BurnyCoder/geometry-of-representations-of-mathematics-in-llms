@@ -168,7 +168,7 @@ def test_readme_diagrams_render_and_read_results(tmp_path):
     tiles = {title: (verdict, value) for verdict, title, value, _ in diagrams.card_tiles(r, conf)}
     assert {v for v, _ in tiles.values()} <= {"yes", "mixed", "no"}
     assert f"ρ = {r['map_fields'][conf]['math_primary']['rsa']['trained']:.2f}" in tiles["Fields form a map like arXiv's"][1]
-    assert f"{r['shapes'][conf]['angles']['closure']:.2f}" in tiles["Angles do not form a circle"][1]
+    assert f"{r['shapes'][conf]['angles']['closure']:.2f}" in tiles["Angles: full-space rule failed"][1]
 
 
 def test_turntable_gif_renders(tmp_path):
@@ -184,6 +184,23 @@ def test_turntable_gif_renders(tmp_path):
     from PIL import Image
 
     assert Image.open(tmp_path / name).n_frames == 2
+
+
+def test_angles_figure_formats_small_p_and_space_chain_uses_arrows():
+    """Permutation p < 0.001 must render as '< 0.001' (never '0.000'), and the space chain must not use '⊃'."""
+    import matplotlib.pyplot as plt
+    from mathgeom.report.figures import families
+
+    assert "⊃" not in style.FAMILY["space_chain"]
+    rng = np.random.default_rng(12)
+    P = rng.normal(size=(12, 2))
+    items = [f"{30 * i} degrees" for i in range(12)]
+    sh = {"angles": {"closure": 2.1, "line_rho": 0.6, "circle_rho": 0.2, "circle_rho_p": 0.0001}}
+    fig = families.draw_angles(P, P, P, items, sh, sh, "M")
+    texts = [t.get_text() for ax in fig.axes for t in ax.texts]
+    assert not any("p = 0.000" in s for s in texts), texts
+    assert any("< 0.001" in s for s in texts), texts
+    plt.close(fig)
 
 
 def test_arrow3d_draws_a_filled_head_that_fits_the_arrow():
@@ -247,3 +264,20 @@ def test_axiom_explainer_and_gif_render(tmp_path):
     from PIL import Image
 
     assert Image.open(tmp_path / name).n_frames == 2
+
+
+def test_angles_figure_formats_small_p_and_space_chain_uses_arrows():
+    """Permutation p < 0.001 must render as '< 0.001' (never '0.000'), and the space chain must not use '⊃'."""
+    import matplotlib.pyplot as plt
+    from mathgeom.report.figures import families
+
+    assert "⊃" not in style.FAMILY["space_chain"]
+    rng = np.random.default_rng(12)
+    P = rng.normal(size=(12, 2))
+    items = [f"{30 * i} degrees" for i in range(12)]
+    sh = {"angles": {"closure": 2.1, "line_rho": 0.6, "circle_rho": 0.2, "circle_rho_p": 0.0001}}
+    fig = families.draw_angles(P, P, P, items, sh, sh, "M")
+    texts = [t.get_text() for ax in fig.axes for t in ax.texts]
+    assert not any("p = 0.000" in s for s in texts), texts
+    assert any("< 0.001" in s for s in texts), texts
+    plt.close(fig)

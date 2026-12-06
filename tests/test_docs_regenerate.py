@@ -33,3 +33,9 @@ def test_generated_docs_match_results():
         block = render_template((ROOT / "reports" / tpl).read_text(encoding="utf-8"), fig_prefix="reports/figures/")
         m = re.search(rf"<!-- {name}:START -->\n(.*)\n<!-- {name}:END -->", readme, flags=re.S)
         assert m and m.group(1) == block, name
+    card = (ROOT / "docs" / "data_card.md").read_text(encoding="utf-8")
+    card_block = render_template((ROOT / "reports" / "data_card_results_template.md").read_text(encoding="utf-8"), fig_prefix="reports/figures/").strip()
+    mc = re.search(r"<!-- VERIFIED:START -->\n(.*)\n<!-- VERIFIED:END -->", card, flags=re.S)
+    assert mc and mc.group(1) == card_block, "docs/data_card.md VERIFIED block drift"
+    if (ROOT / "paper" / "paper.pdf").exists() and (ROOT / "reports" / "paper.pdf").exists():
+        assert (ROOT / "paper" / "paper.pdf").read_bytes() == (ROOT / "reports" / "paper.pdf").read_bytes(), "reports/paper.pdf out of sync with paper/paper.pdf"

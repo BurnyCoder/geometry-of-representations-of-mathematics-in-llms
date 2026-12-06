@@ -123,9 +123,12 @@ td.num, th.num { font-variant-numeric: tabular-nums; text-align: right; }
 .card h4 { margin: 0 0 4px; font-size: 0.95rem; }
 .nn { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .nn ol { margin: 4px 0 0; padding-left: 18px; }
-.rank-row { display: grid; grid-template-columns: 13em 1fr 3em; align-items: center; gap: 8px; font-size: 0.82rem; }
-.rank-bar { height: 8px; border-radius: 4px; background: var(--twin); }
+.rank-row { display: grid; grid-template-columns: 13em 1fr 3.4em; align-items: center; gap: 8px; font-size: 0.82rem; }
+.rank-track { position: relative; height: 10px; background: var(--grid); border-radius: 4px; overflow: hidden; }
+.rank-track::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--axis); }
+.rank-bar { position: absolute; top: 1px; height: 8px; border-radius: 3px; background: var(--twin); }
 .rank-bar.trained { background: var(--blue); }
+.rank-bar.neg { background: var(--orange); }
 .rank-row.target { font-weight: 650; }
 .muted { color: var(--muted); }
 footer { color: var(--ink2); font-size: 0.85rem; padding: 40px 0 60px; border-top: 1px solid var(--grid); margin-top: 60px; }

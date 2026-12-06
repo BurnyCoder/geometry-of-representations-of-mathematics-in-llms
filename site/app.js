@@ -36,7 +36,7 @@ function fmt(v, f) {
   const m = /^\.(\d)f$/.exec(f || ".2f");
   return minus(Number(v).toFixed(m ? +m[1] : 2));
 }
-const pval = (p) => (p < 0.001 ? "< 0.001" : fmt(p, ".3f"));  // permutation p is never 0, so do not print "0.000"
+const pval = (p) => (p === undefined || p === null || Number.isNaN(p) ? "—" : p < 0.001 ? "< 0.001" : fmt(p, ".3f"));  // permutation p is never 0, so do not print "0.000"
 const R = (path) => get(S.I.results, path);
 const conf = () => S.I.models[0].key;               // the pre-registered confirmatory model
 const model = () => S.I.models.find((m) => m.key === S.key);
@@ -252,25 +252,25 @@ const io = new IntersectionObserver((ents) => ents.forEach((e) => {
 
 // ---------------------------------------------------------------- at a glance: tiles, scorecard, forest
 function renderTiles() {
-  const k = conf(), Lp = S.I.models[0].primary_layer, t = (v, kk, tt) => `<div class="tile"><div class="v">${v}</div><div class="k">${kk}</div><div class="t">${tt}</div></div>`;
-  $("tiles").innerHTML = [  // the axiom result leads, as in the TL;DR
-    t(fmt(R(`lattice.${k}.group_like.offsets.commutative.consistency`)), "“add commutativity” consistency", `twin ${fmt(R(`lattice.${k}__random.group_like.offsets.commutative.consistency`))} · null 95th pct ${fmt(R(`lattice.${k}.group_like.offsets.commutative.null95`))}`),
-    t(fmt(R(`map_fields.${k}.math_primary.rsa.trained`)), "field map vs arXiv (ρ)", `twin ${fmt(R(`map_fields.${k}.math_primary.rsa.random_init`))}`),
-    t(fmt(R(`posthoc.${k}.pc_plane_cycle.days.${Lp - 1}`)), "days: cycle score", `twin ${fmt(R(`posthoc.${k}__random.pc_plane_cycle.days.${Lp - 1}`))} · post-hoc projection`),
-    t(fmt(R(`shapes.${k}.angles.line_rho`)), "angles follow the number line (line ρ)", `circle ρ ${fmt(R(`shapes.${k}.angles.circle_rho`))} · twin line ρ ${fmt(R(`shapes.${k}__random.angles.line_rho`))} · full-space angle and calendar criteria failed`),
+  const k = conf(), t = (v, kk, tt) => `<div class="tile"><div class="v">${v}</div><div class="k">${kk}</div><div class="t">${tt}</div></div>`;
+  $("tiles").innerHTML = [  // field map (primary preregistered hypothesis H-A1) leads
+    t(fmt(R(`map_fields.${k}.math_primary.rsa.trained`)), "field map vs arXiv (ρ)", `twin ${fmt(R(`map_fields.${k}.math_primary.rsa.random_init`))} · char 3-grams ${fmt(R(`lexical.${k}.field_map.rsa.char3`))}`),
+    t(fmt(R(`shapes.${k}.space_chain.robinson`)), "space chain (Robinson)", `twin ${fmt(R(`shapes.${k}__random.space_chain.robinson`))} · ordered in metric block in ${S.I.facts["space_block.1"]}`),
+    t(fmt(R(`lattice.${k}.group_like.offsets.commutative.consistency`)), "“add commutativity” consistency", `twin ${fmt(R(`lattice.${k}__random.group_like.offsets.commutative.consistency`))} · char 3-grams ${fmt(R(`lexical.${k}.group_like.offsets.char3.commutative.consistency`))} · “zorbic” ${fmt(R(`lexical.${k}.nonce_modifier.zorbic.trained.consistency`))}`),
+    t(fmt(R(`shapes.${k}.angles.line_rho`)), "angles follow the number line (line ρ)", `circle ρ ${fmt(R(`shapes.${k}.angles.circle_rho`))} · twin line ρ ${fmt(R(`shapes.${k}__random.angles.line_rho`))} · full-space angle & calendar controls failed`),
   ].join("");
 }
 function renderScorecard(filter = "all") {
-  const sc = S.I.scorecard, groups = { map: /field map/i, shapes: /days|chain|angles|order/i, axioms: /axiom|groups/i };
+  const sc = S.I.scorecard, groups = { map: /field map|hierarchy/i, shapes: /days|months|chain|angles|order/i, axioms: /axiom|commutative|wooden|groups|group objects/i };
   const rows = sc.rows.filter((r) => filter === "all" || groups[filter].test(r.test));
   $("scorecard").innerHTML = `<thead><tr><th>Test</th><th>Status</th>${sc.models.map((m) => `<th class="num">${m}</th>`).join("")}</tr></thead>` +
     `<tbody>${rows.map((r) => `<tr><td>${r.test}</td><td class="muted">${r.status}</td>${r.cells.map((c, j) => `<td class="cell num" title="${sc.models[j]} · ${r.test} · ${r.status}">${minus(c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
   $("score-legend").textContent = sc.legend;
-  $("score-filter").innerHTML = ["all", "axioms", "map", "shapes"].map((g) => `<button data-g="${g}" aria-pressed="${g === filter}">${g[0].toUpperCase() + g.slice(1)}</button>`).join("");
+  $("score-filter").innerHTML = ["all", "map", "shapes", "axioms"].map((g) => `<button data-g="${g}" aria-pressed="${g === filter}">${g[0].toUpperCase() + g.slice(1)}</button>`).join("");
   $("score-filter").querySelectorAll("button").forEach((b) => b.onclick = () => renderScorecard(b.dataset.g));
 }
-const holmText = (r) => (r.holm === null ? "see test-specific rule" : `Holm: ${r.holm ? "significant" : "not significant"}`);
-const hypOf = (title) => (title.match(/H-A\d/) || ["Baselines"])[0];  // facet → hypothesis tag (filter chips)
+const holmText = (r) => (r.holm === null ? "—" : `Holm: ${r.holm ? "significant" : "not significant"}`);
+const hypOf = (title) => (title.match(/H-A\d/) || (/character 3-grams/i.test(title) ? ["H-A1"] : ["Baselines"]))[0];  // facet → hypothesis tag (filter chips)
 function renderForest() {
   const p = P(), box = $("forest"), tags = [...new Set(S.I.forest.map((f) => hypOf(f.title)))];
   $("forest-filter").innerHTML = ["all", ...tags].map((g) => `<button data-h="${g}" aria-pressed="${g === S.hyp}">${g === "all" ? "All" : g}</button>`).join("");
@@ -281,18 +281,19 @@ function renderForest() {
   shown.forEach(([f, i], n) => {
     const traces = [true, false].map((sig) => {
       const rows = f.rows.filter((r) => (r.ci[0] > 0 || r.ci[1] < 0) === sig);
-      rows.forEach((r) => all.push([f.title, r.label, fmt(r.est), `[${fmt(r.ci[0])}, ${fmt(r.ci[1])}]`, r.n, r.status, holmText(r)]));
+      rows.forEach((r) => all.push([f.title, r.label, fmt(r.est), `[${fmt(r.ci[0])}, ${fmt(r.ci[1])}]`, r.n, r.status]));
       return { type: "scatter", mode: "markers", x: rows.length ? rows.map((r) => r.est) : [null], y: rows.length ? rows.map((r) => r.label) : [null], name: sig ? "95% CI excludes 0" : "95% CI includes 0",
         error_x: { type: "data", symmetric: false, array: rows.map((r) => r.ci[1] - r.est), arrayminus: rows.map((r) => r.est - r.ci[0]), color: sig ? p.blue : p.twin, thickness: 3, width: 0 },
         marker: { size: 10, color: sig ? p.blue : p.twin, line: { color: p.surface, width: 1.5 } },
         hovertemplate: rows.map((r) => `<b>${r.label}</b><br>estimate ${fmt(r.est)}<br>95% CI [${fmt(r.ci[0])}, ${fmt(r.ci[1])}] (unadjusted)<br>n = ${r.n}<br>${r.status}${r.holm === null ? "" : "<br>" + holmText(r)}<extra></extra>`) };
     });
-    const last = n === shown.length - 1, H = 70 + 30 * f.rows.length + (last ? 56 : 0), B = last ? 84 : 28;  // legend once, under the last facet (room for 2 rows on phones)
+    const last = n === shown.length - 1, H = 82 + 30 * f.rows.length + (last ? 56 : 0), B = last ? 94 : 40;
+    const xTitle = /cophenetic/.test(f.title) ? "Δ cophenetic correlation" : /Mathlib/.test(f.title) ? "Spearman ρ" : "Δρ (Spearman)";
     plot(`forest-${i}`, traces, layout(f.title, { height: H, margin: { l: 150, r: 20, t: 34, b: B },
-      xaxis: { range: span(f.rows), zeroline: true, zerolinecolor: p.ink2, gridcolor: p.grid, color: p.muted }, yaxis: { type: "category", autorange: "reversed", color: p.ink2, categoryorder: "array", categoryarray: f.rows.map((r) => r.label) },
-      ...(last ? legend(34) : {}) }));
+      xaxis: { title: { text: xTitle, font: { size: 11 } }, range: span(f.rows), zeroline: true, zerolinecolor: p.ink2, gridcolor: p.grid, color: p.muted }, yaxis: { type: "category", autorange: "reversed", color: p.ink2, categoryorder: "array", categoryarray: f.rows.map((r) => r.label) },
+      ...(last ? legend(44) : {}) }));
   });
-  table($("forest-table"), ["Comparison", "Row", "Estimate", "95% CI (unadjusted)", "n", "Status", "Holm decision"], all);
+  table($("forest-table"), ["Comparison", "Row", "Estimate", "95% CI (unadjusted)", "n", "Status"], all);
 }
 
 // ---------------------------------------------------------------- field map, matrices, depth
@@ -458,7 +459,7 @@ function pick(i) {
   S.picked = i;
   const C = S.I.concepts, M = S.M[S.key].concepts, nn = (side) => M[side].nn[i].map((j) => `<li>${C.concept[j]} <span class="muted">· ${label(C.field[j])}</span></li>`).join("");
   const ml = C.mathlib[i];
-  $("concept-card").innerHTML = `<h4>${C.concept[i]}</h4><div class="muted">${label(C.field[i])} · flags: none set (primary set: the field-leak, eponym and everyday-word flags are all off; the frozen flags miss some names, e.g. “tate curve”, and field roots inside compounds, e.g. “normal subgroup”; list in configs/flag_audit.yaml) · judge abstraction ${fmt(C.abstraction[i])} / 7${ml ? ` · Mathlib <code>${ml.decl}</code>, import depth ${ml.depth}` : " · no Mathlib match"}</div>
+  $("concept-card").innerHTML = `<h4>${C.concept[i]}</h4><div class="muted">${label(C.field[i])} · exclusion flags: none set (primary set: the field-leak, eponym and everyday-word flags are all off; the frozen flags miss some names, e.g. “tate curve”, and field roots inside compounds, e.g. “normal subgroup”; <a href="https://github.com/BurnyCoder/geometry-of-representations-of-mathematics-in-llms/blob/master/configs/flag_audit.yaml">list in configs/flag_audit.yaml</a>) · judge abstraction ${fmt(C.abstraction[i])} / 7${ml ? ` · Mathlib <code>${ml.decl}</code>, import depth ${ml.depth}` : " · no Mathlib match"}</div>
     <div class="nn"><div><b>Nearest in ${model().name}</b><ol>${nn("trained")}</ol></div><div><b>Nearest in the twin</b><ol>${nn("random_init")}</ol></div></div>`;
   rerender(["fig-concepts"]);
 }
@@ -470,8 +471,8 @@ const FAM_TAKE = {
   angles: "Angles, weekdays and months failed the preregistered full-space criteria in every trained checkpoint. The trained angle distances fit the straight order from 0° to 330° better. All untrained twins meet the two thresholds on angle phrases. Their bare numerals also fit the circle template better than the line. The later plane search was post-hoc. Other circular components remain unresolved.",
   ring_chain: "The confirmatory ring result crosses the significance threshold between the published and reserved-slot Holm calculations. The scorecard shows both.",
   space_chain: "The space sequence passes the full order test in every study checkpoint. Among the names ending in “space”, metrizable through Hilbert retain their order in every checkpoint. The separation-axiom block passes its within-block test only in Qwen3.5-2B. Choosing a compatible metric adds structure to a metrizable space.",
-  number_systems: "Exploratory (7 items): ordered, but in most models not beyond word frequency and token count (the frequency control under the panel).",
-  ngons: "Compared with the number words three … twelve; in the Qwen2.5 models the twins track them as well as the trained models do.", dimensions: "Follows the number words zero … ten, more closely than the twins do.",
+  number_systems: "Exploratory (7 items): ordered, but in most models not beyond word frequency and token count (the frequency-control p is in the chart title on the right).",
+  ngons: "Compared with the number words three … twelve; in the Qwen2.5 models the twins track them as well as the trained models do.", dimensions: "Compared with the number words zero … ten; trained models track them more closely than their twins.",
 };
 function idealFit(xy, closed) {
   // Display aid: the ideal template (equally spaced circle, or evenly spaced line) in true order, rotated,
@@ -561,7 +562,7 @@ function renderFamilies() {
   const bp = (k) => { const e = R(`posthoc.${k}.pc_planes_cycle.${f}`); return e && e[L]; };
   const b = bp(S.key), bt = bp(`${S.key}__random`);
   $("fam-planes").innerHTML = b ? `<b>Closed cycle in any plane of PC1–5</b> (post-hoc, pre-specified addendum): best plane PC${b[1] + 1}–PC${b[2] + 1}, score ${fmt(b[0])}, ` +
-    `p ${fmt(b[3], ".3f")} (max over the 10 planes; unadjusted per layer)${bt ? `; twin ${fmt(bt[0])}, p ${fmt(bt[3], ".3f")}` : ""}.` : "";
+    `p ${pval(b[3])} (max over the 10 planes; unadjusted per layer)${bt ? `; twin ${fmt(bt[0])}, p ${pval(bt[3])}` : ""}.` : "";
   table($("fam-table"), ["Item", "Position", `${model().name} PC1`, "PC2", "Twin PC1", "Twin PC2"],
     F.items.map((it, i) => [it, i + 1, fmt(F.trained[L][i][0]), fmt(F.trained[L][i][1]), fmt(F.random_init[L][i][0]), fmt(F.random_init[L][i][1])]));
   if (cyc) $("fam-table").insertAdjacentHTML("beforeend", `<table><thead><tr><th>Layer</th><th>Cycle score, trained</th><th>Cycle score, twin</th></tr></thead><tbody>${
@@ -586,8 +587,8 @@ function renderFamilies() {
   } else {
     const sh = R(`shapes.${S.key}.${f}`), tw = R(`shapes.${S.key}__random.${f}`), cf = R(`chain_frequency.${S.key}.${f}`);
     plot("fam-curve", [{ type: "bar", x: ["trained", "twin"], y: [sh.robinson, tw.robinson], marker: { color: [p.blue, p.twin] }, width: 0.5,
-      hovertemplate: ["trained", "twin"].map((s, i) => `${s}: Robinson ${fmt([sh, tw][i].robinson)}, p ${fmt([sh, tw][i].robinson_p, ".3f")}<extra></extra>`) }],
-      layout(`Robinson score (layer ${model().primary_layer})${cf ? ` · beyond frequency p = ${fmt(cf.p, ".3f")}` : ""}`, { margin: { l: 44, r: 12, t: 40, b: 40 },
+      hovertemplate: ["trained", "twin"].map((s, i) => `${s}: Robinson ${fmt([sh, tw][i].robinson)}, p ${pval([sh, tw][i].robinson_p)}<extra></extra>`) }],
+      layout(`Robinson score (layer ${model().primary_layer})${cf ? ` · beyond frequency p ${pval(cf.p)}` : ""}`, { margin: { l: 44, r: 12, t: 40, b: 40 },
         xaxis: { visible: true, color: p.ink2 }, yaxis: { visible: true, range: [0, 1], gridcolor: p.grid, color: p.muted, scaleanchor: null },
         shapes: [{ type: "line", x0: -0.5, x1: 1.5, y0: 1 / 3, y1: 1 / 3, line: { color: p.muted, width: 1 } }],
         annotations: [{ x: 1.5, y: 1 / 3, text: "chance", showarrow: false, xanchor: "right", yanchor: "bottom", font: { size: 10, color: p.muted } }] }));
@@ -696,7 +697,7 @@ function renderLattice() {
       rerender(["fig-lattice"]);
     });
   });
-  $("lat-note").innerHTML = `<b>+ ${S.axiom}:</b> offset consistency ${fmt(o.consistency)} (random-pair null 95th percentile ${fmt(o.null95)}, p ${fmt(o.p, ".3f")}); twin ${fmt(ot.consistency)}. Values at the preregistered layer.` +
+  $("lat-note").innerHTML = `<b>+ ${S.axiom}:</b> offset consistency ${fmt(o.consistency)} (random-pair null 95th percentile ${fmt(o.null95)}, raw p ${pval(o.p)}); twin ${fmt(ot.consistency)}; names' char 3-grams ${fmt(R(`lexical.${S.key}.group_like.offsets.char3.${S.axiom}.consistency`))}. Values at the preregistered layer.` +
     (is3d("lat") ? (S.layer === model().primary_layer ? ` The orange diamond is the ${figref("fig-analogy")} analogy query, projected exactly.` : " The analogy query (orange diamond) is drawn at the preregistered layer only.") : "");
   const pl = S.pin.lat;
   $("lat-bits").innerHTML = pl === null ? "Click a structure to pin it and see its axioms." : `<b>${Lt.items[pl]}</b>: ` + Lt.axioms.map((a, q) => `${a} ${Lt.bits[pl][q] ? "✓" : "✗"}`).join(" · ");
@@ -723,9 +724,9 @@ function renderCosines() {
   };
   make("trained", `${model().name} · layer ${model().primary_layer}`);
   make("random_init", "random-init twin");
-  table($("cos-table"), ["Axiom", "Pairs", "Consistency (trained)", "Null 95th pct", "p", "Consistency (twin)"], Lt.axioms.map((a) => {
-    const o = R(`lattice.${S.key}.group_like.offsets.${a}`), t = R(`lattice.${S.key}__random.group_like.offsets.${a}`);
-    return [a, o.n_pairs, fmt(o.consistency), fmt(o.null95), fmt(o.p, ".3f"), fmt(t.consistency)];
+  table($("cos-table"), ["Axiom", "Pairs", "Consistency (trained)", "Null 95th pct", "Raw p", "Consistency (twin)", "Char 3-grams"], Lt.axioms.map((a) => {
+    const o = R(`lattice.${S.key}.group_like.offsets.${a}`), t = R(`lattice.${S.key}__random.group_like.offsets.${a}`), c3 = R(`lexical.${S.key}.group_like.offsets.char3.${a}`);
+    return [a, o.n_pairs, fmt(o.consistency), fmt(o.null95), pval(o.p), fmt(t.consistency), fmt(c3 && c3.consistency)];
   }));
 }
 function analogy(E, a, b, c) {  // rank of every candidate for b − a + c by cosine (as analyses/lattice analogy_rank)
@@ -739,14 +740,26 @@ function renderAnalogy() {
     sel.forEach((s, k) => { s.innerHTML = Lt.items.map((it, i) => `<option value="${i}">${it}</option>`).join(""); s.value = Lt.items.indexOf(ANALOGY0[k]); s.onchange = () => { renderAnalogy(); rerender(["fig-lattice"]); }; });
   }
   const [a, b, c] = sel.map((s) => +s.value);
+  if (a === b || a === c) {
+    ["an-trained", "an-twin"].forEach((id, j) => {
+      $(id).innerHTML = `<b>${j === 0 ? model().name : "random-init twin"}</b> <span class="muted">· pick distinct a, b and c so b − a + c is a non-trivial analogy</span>`;
+    });
+    return;
+  }
   const want = Lt.bits[b].map((v, k) => v - Lt.bits[a][k] + Lt.bits[c][k]);
   const target = Lt.bits.findIndex((bt) => bt.every((v, k) => v === want[k]));
+  const bar = (cos, side) => {
+    const w = Math.min(50, Math.abs(cos) * 50), left = cos >= 0 ? 50 : 50 - w;
+    const cls = cos < 0 ? "rank-bar neg" : `rank-bar${side === "trained" ? " trained" : ""}`;
+    return `<div class="rank-track"><div class="${cls}" style="left:${left.toFixed(1)}%;width:${Math.max(1, w).toFixed(1)}%"></div></div>`;
+  };
   ["trained", "random_init"].forEach((side) => {
-    const rows = analogy(Lt[side].exact, a, b, c).slice(0, 8);
-    const rank = analogy(Lt[side].exact, a, b, c).findIndex((r) => r.i === target) + 1;
+    const all = analogy(Lt[side].exact, a, b, c), rows = all.slice(0, 8);
+    const rank = all.findIndex((r) => r.i === target) + 1;
+    const note = target < 0 ? " · no structure has the predicted axioms" : rank === 0 ? ` · predicted answer “${Lt.items[target]}” is one of the inputs` : ` · predicted answer “${Lt.items[target]}” ranks ${rank}`;
     $(side === "trained" ? "an-trained" : "an-twin").innerHTML = `<b>${side === "trained" ? model().name : "random-init twin"}</b>` +
-      (target >= 0 ? ` <span class="muted">· predicted answer “${Lt.items[target]}” ranks ${rank}</span>` : ` <span class="muted">· no structure has the predicted axioms</span>`) +
-      rows.map((r) => `<div class="rank-row${r.i === target ? " target" : ""}"><span>${Lt.items[r.i]}</span><div class="rank-bar ${side === "trained" ? "trained" : ""}" style="width:${Math.max(2, 100 * (r.cos + 1) / 2)}%"></div><span class="num">${fmt(r.cos)}</span></div>`).join("");
+      `<span class="muted">${note}</span>` +
+      rows.map((r) => `<div class="rank-row${r.i === target ? " target" : ""}"><span>${Lt.items[r.i]}</span>${bar(r.cos, side)}<span class="num">${fmt(r.cos)}</span></div>`).join("");
   });
 }
 
@@ -873,22 +886,25 @@ function renderMathlib() {
 // ---------------------------------------------------------------- group objects
 function renderGroups() {
   const p = P(), st = S.I.results.structures, ms = S.I.models, y = ms.map((m) => m.name);
-  const g = (k) => st[k].group_objects;
+  const g = (k) => st[k].group_objects, c3 = (k) => R(`lexical.${k}.group_objects.char3`), pool = g(ms[0].key).pool_size;
   const dots = (k, side, color, name) => ({ type: "scatter", mode: "markers", x: ms.map((m) => g(m.key + side).parallelograms.cos), y, name, marker: { size: side ? 9 : 11, color, line: { color: p.surface, width: 1.5 } },
-    hovertemplate: ms.map((m) => `${m.name} · ${name}<br>cos ${fmt(g(m.key + side).parallelograms.cos)} (null 95th pct ${fmt(g(m.key + side).parallelograms.null95)}, p ${fmt(g(m.key + side).parallelograms.p, ".3f")})<extra></extra>`) });
-  plot("groups-par", [{ type: "bar", orientation: "h", x: ms.map((m) => g(m.key).parallelograms.null95), y, marker: { color: p.grid }, name: "null 95th pct", hovertemplate: "null 95th percentile %{x:.2f}<extra></extra>" },
+    hovertemplate: ms.map((m) => `${m.name} · ${name}<br>cos ${fmt(g(m.key + side).parallelograms.cos)} (own null 95th pct ${fmt(g(m.key + side).parallelograms.null95)}, p ${pval(g(m.key + side).parallelograms.p)})<extra></extra>`) });
+  plot("groups-par", [
+    { type: "scatter", mode: "markers", x: ms.map((m) => g(m.key).parallelograms.null95), y, name: "trained null 95th pct", marker: { symbol: "line-ns-open", size: 14, line: { color: p.ink2, width: 2 } }, hovertemplate: "trained null 95th pct %{x:.2f}<extra></extra>" },
+    { type: "scatter", mode: "markers", x: ms.map((m) => g(m.key + "__random").parallelograms.null95), y, name: "twin null 95th pct", marker: { symbol: "line-ns-open", size: 11, line: { color: p.twin, width: 2 } }, hovertemplate: "twin null 95th pct %{x:.2f}<extra></extra>" },
+    { type: "scatter", mode: "markers", x: ms.map((m) => c3(m.key)?.cos), y, name: "names' char 3-grams", marker: { symbol: "x", size: 10, color: p.orange, line: { width: 1.5 } }, hovertemplate: ms.map((m) => `names' char 3-grams: cos ${fmt(c3(m.key)?.cos)}<extra></extra>`) },
     dots("", "__random", p.twin, "twin"), dots("", "", p.blue, "trained")],
-    layout("Parallelogram consistency (mean cosine) vs null", { margin: { l: 120, r: 16, t: 40, b: 40 }, barmode: "overlay", ...legend(34), xaxis: { visible: true, gridcolor: p.grid, color: p.muted, zerolinecolor: p.axis },
+    layout("Parallelogram consistency (mean cosine) vs nulls & spelling", { margin: { l: 120, r: 16, t: 40, b: 56 }, ...legend(44), xaxis: { visible: true, title: { text: "mean cosine", font: { size: 11 } }, gridcolor: p.grid, color: p.muted, zerolinecolor: p.axis },
       yaxis: { visible: true, autorange: "reversed", color: p.ink2, scaleanchor: null } }));
   const rank = (side, parent, color, symbol, name) => ({ type: "scatter", mode: "markers", y, name, x: ms.map((m) => g(m.key + side).parent_ranks["Lie group"][parent]),
-    marker: { size: 10, color, symbol, line: { color: p.surface, width: 1.5 } }, hovertemplate: `${name}: rank %{x}<extra></extra>` });
+    marker: { size: 10, color, symbol, line: { color: p.surface, width: 1.5 } }, hovertemplate: `${name}: rank %{x} of ${pool}<extra></extra>` });
   plot("groups-rank", [rank("", 0, p.blue, "circle", "trained · “group”"), rank("", 1, p.blue, "diamond", "trained · “smooth manifold”"),
     rank("__random", 0, p.twin, "circle", "twin · “group”"), rank("__random", 1, p.twin, "diamond", "twin · “smooth manifold”")],
-    layout("Where the parents of “Lie group” rank (1 = nearest; log scale)", { margin: { l: 120, r: 16, t: 40, b: 40 }, ...legend(34), xaxis: { visible: true, type: "log", gridcolor: p.grid, color: p.muted },
+    layout("Where the parents of “Lie group” rank (1 = nearest; log scale)", { margin: { l: 120, r: 16, t: 40, b: 56 }, ...legend(44), xaxis: { visible: true, type: "log", title: { text: `nearest-neighbour rank (out of ${pool} family items)`, font: { size: 11 } }, tickvals: [1, 2, 5, 10, 20, 50], ticktext: ["1", "2", "5", "10", "20", "50"], gridcolor: p.grid, color: p.muted },
       yaxis: { visible: true, autorange: "reversed", color: p.ink2, scaleanchor: null } }));
-  table($("groups-table"), ["Model", "Parallelogram cos", "Null 95th pct", "p", "Twin cos", "“group” rank (twin)", "“smooth manifold” rank (twin)"], ms.map((m) => {
+  table($("groups-table"), ["Model", "Parallelogram cos", "Null 95th pct", "p", "Twin cos (p)", "Char 3-grams", "“group” rank (twin)", "“smooth manifold” rank (twin)"], ms.map((m) => {
     const a = g(m.key), t = g(m.key + "__random");
-    return [m.name, fmt(a.parallelograms.cos), fmt(a.parallelograms.null95), fmt(a.parallelograms.p, ".3f"), fmt(t.parallelograms.cos),
+    return [m.name, fmt(a.parallelograms.cos), fmt(a.parallelograms.null95), pval(a.parallelograms.p), `${fmt(t.parallelograms.cos)} (${pval(t.parallelograms.p)})`, fmt(c3(m.key)?.cos),
       `${a.parent_ranks["Lie group"][0]} (${t.parent_ranks["Lie group"][0]})`, `${a.parent_ranks["Lie group"][1]} (${t.parent_ranks["Lie group"][1]})`];
   }));
 }
@@ -910,7 +926,7 @@ function renderPartial() {
       xaxis: { visible: true, gridcolor: p.grid, color: p.muted, zerolinecolor: p.axis },
       yaxis: { visible: true, autorange: "reversed", color: p.ink2, scaleanchor: null } }));
   table($("partial-table"), ["Model", ...axes.flatMap((a) => [`+ ${a}`, "null 95th pct", "p"]), "Twin: " + axes.join(" / ")], S.I.models.map((m) => [m.name,
-    ...axes.flatMap((a) => [fmt(off(m.key)[a].consistency), fmt(off(m.key)[a].null95), fmt(off(m.key)[a].p, ".3f")]), axes.map((a) => fmt(off(m.key + "__random")[a].consistency)).join(" / ")]));
+    ...axes.flatMap((a) => [fmt(off(m.key)[a].consistency), fmt(off(m.key)[a].null95), pval(off(m.key)[a].p)]), axes.map((a) => fmt(off(m.key + "__random")[a].consistency)).join(" / ")]));
 }
 
 // ---------------------------------------------------------------- figure decorations: numbers, paper links, table views
@@ -1028,7 +1044,13 @@ function wire() {
   $("search").onchange = (e) => {  // exact name first, then the first concept containing the query (case-insensitive)
     const q = e.target.value.trim().toLowerCase(), lc = C.concept.map((c) => c.toLowerCase());
     const i = lc.indexOf(q) >= 0 ? lc.indexOf(q) : lc.findIndex((c) => c.includes(q));
-    if (q && i >= 0) pick(i); else if (q) $("concept-card").innerHTML = `<span class="muted">No primary concept matches “${e.target.value}”.</span>`;
+    if (q && i >= 0) pick(i);
+    else if (q) {
+      const span = document.createElement("span");
+      span.className = "muted";
+      span.textContent = `No primary concept matches “${e.target.value}”.`;
+      $("concept-card").replaceChildren(span);
+    }
   };
 }
 async function boot() {
